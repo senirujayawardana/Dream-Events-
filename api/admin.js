@@ -68,6 +68,21 @@ const validateResource = (resource, record) => {
 
 const isRecordId = (id) => typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id);
 
+const getPagination = (params) => {
+  const requestedLimit = params.has("limit") ? Number(params.get("limit")) : 100;
+  const offset = params.has("offset") ? Number(params.get("offset")) : 0;
+  if (!Number.isSafeInteger(requestedLimit) || requestedLimit < 1 || !Number.isSafeInteger(offset) || offset < 0) {
+    return null;
+  }
+  return { limit: Math.min(requestedLimit, 500), offset };
+};
+
+const getRecord = (fields, form) =>
+  Object.fromEntries(fields.map((field) => {
+    const value = form[field];
+    return [field, typeof value === "string" ? value.trim() : value];
+  }));
+
 module.exports = async (request, response) => {
   let authorized;
   try {
@@ -101,8 +116,18 @@ module.exports = async (request, response) => {
 
   try {
     if (method === "GET") {
-      const order = resourceName === "inquiries" ? "created_at.desc" : "created_at.desc";
-      const rows = await supabaseRequest(`${resource.table}?select=*&order=${order}`);
+      const pagination = getPagination(params);
+      if (!pagination) {
+        respond(response, 400, { error: "Use a positive integer limit and a non-negative integer offset." });
+        return;
+      }
+      const query = new URLSearchParams({
+        select: "*",
+        order: "created_at.desc",
+        limit: String(pagination.limit),
+        offset: String(pagination.offset),
+      });
+      const rows = await supabaseRequest(`${resource.table}?${query}`);
       respond(response, 200, Array.isArray(rows) ? rows : []);
       return;
     }
@@ -117,7 +142,7 @@ module.exports = async (request, response) => {
         respond(response, 405, { error: "Inquiry records are created from the public forms." });
         return;
       }
-      const record = Object.fromEntries(resource.fields.map((field) => [field, form[field]]));
+      const record = getRecord(resource.fields, form);
       if (!validateResource(resourceName, record)) {
         respond(response, 400, { error: "Check the required fields, URLs, and publication setting." });
         return;
@@ -137,7 +162,7 @@ module.exports = async (request, response) => {
       return;
     }
     if (method === "PATCH") {
-      const record = Object.fromEntries(resource.fields.map((field) => [field, form[field]]));
+      const record = getRecord(resource.fields, form);
       if (!validateResource(resourceName, record)) {
         respond(response, 400, { error: "Check the updated fields and try again." });
         return;

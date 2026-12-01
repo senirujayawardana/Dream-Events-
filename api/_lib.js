@@ -22,6 +22,15 @@ const readBody = (request) => {
   }
 };
 
+const cleanSingleLine = (value, max) =>
+  typeof value === "string"
+    ? value
+      .replace(/[\u0000-\u001F\u007F-\u009F]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, max)
+    : "";
+
 const getSupabaseConfig = () => {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -31,10 +40,12 @@ const getSupabaseConfig = () => {
 
 const supabaseRequest = async (path, options = {}) => {
   const { url, key } = getSupabaseConfig();
+  const signal = AbortSignal.timeout(8000);
   let response;
   try {
     response = await fetch(`${url}/rest/v1/${path}`, {
       ...options,
+      signal,
       headers: {
         apikey: key,
         Authorization: `Bearer ${key}`,
@@ -51,7 +62,12 @@ const supabaseRequest = async (path, options = {}) => {
     throw new Error("The data service could not complete the request.");
   }
   if (response.status === 204) return null;
-  const text = await response.text();
+  let text;
+  try {
+    text = await response.text();
+  } catch {
+    throw new Error("Supabase is temporarily unavailable.");
+  }
   return text ? JSON.parse(text) : null;
 };
 
@@ -62,6 +78,18 @@ const insertInquiry = (inquiry) =>
     body: JSON.stringify(inquiry),
   });
 
+const hasRecentInquiryConfirmationLimit = async (email) => {
+  const query = new URLSearchParams({
+    select: "id",
+    email: `eq.${email}`,
+    created_at: `gte.${new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()}`,
+    limit: "2",
+  });
+  const inquiries = await supabaseRequest(`inquiries?${query}`);
+  if (!Array.isArray(inquiries)) throw new Error("The data service returned invalid inquiry results.");
+  return inquiries.length >= 2;
+};
+
 const sendEmail = async ({ to, subject, text, replyTo }) => {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
@@ -71,6 +99,7 @@ const sendEmail = async ({ to, subject, text, replyTo }) => {
   try {
     response = await fetch("https://api.resend.com/emails", {
       method: "POST",
+      signal: AbortSignal.timeout(8000),
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
@@ -100,10 +129,12 @@ const verifyTurnstile = async (token, expectedAction, requestHost) => {
   }
   if (!expectedHostname) return false;
 
+  const signal = AbortSignal.timeout(8000);
   let response;
   try {
     response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
+      signal,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ secret, response: token }),
     });
@@ -116,6 +147,7 @@ const verifyTurnstile = async (token, expectedAction, requestHost) => {
   try {
     result = await response.json();
   } catch {
+    if (signal.aborted) throw new Error("The bot protection service is temporarily unavailable.");
     throw new Error("The bot protection service returned an invalid response.");
   }
   return result.success === true &&
@@ -128,6 +160,24 @@ const isValidDate = (value) => {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00.000Z`);
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
+
+const isDateOnOrAfterColomboYesterday = (value) => {
+  if (!isValidDate(value)) return false;
+  const dateParts = Object.fromEntries(
+    new Intl.DateTimeFormat("en", {
+      timeZone: "Asia/Colombo",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    })
+      .formatToParts(new Date())
+      .map(({ type, value: partValue }) => [type, partValue]),
+  );
+  const todayKey = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+  const yesterday = new Date(`${todayKey}T00:00:00.000Z`);
+  yesterday.setUTCDate(yesterday.getUTCDate() - 1);
+  return value >= yesterday.toISOString().slice(0, 10);
 };
 
 const isValidEmail = (value) =>
@@ -145,6 +195,7 @@ const safeHttpUrl = (value, optional = false) => {
 
 const requireAdmin = async (request) => {
   const adminEmail = process.env.ADMIN_EMAIL;
+  const adminUserId = process.env.ADMIN_USER_ID?.trim();
   const { url } = getSupabaseConfig();
   const anonKey = process.env.SUPABASE_ANON_KEY;
   if (!adminEmail || !anonKey) throw new Error("Admin access is not configured.");
@@ -154,8 +205,10 @@ const requireAdmin = async (request) => {
   if (!token) return false;
 
   let response;
+  const signal = AbortSignal.timeout(8000);
   try {
     response = await fetch(`${url.replace(/\/+$/, "")}/auth/v1/user`, {
+      signal,
       headers: { apikey: anonKey, Authorization: `Bearer ${token}` },
     });
   } catch {
@@ -163,12 +216,25 @@ const requireAdmin = async (request) => {
   }
   if (!response.ok) return false;
 
-  const user = await response.json();
-  return typeof user.email === "string" && user.email.toLowerCase() === adminEmail.toLowerCase();
+  let user;
+  try {
+    user = await response.json();
+  } catch (error) {
+    if (signal.aborted) throw new Error("The authentication service is temporarily unavailable.");
+    throw error;
+  }
+  return typeof user?.email === "string" &&
+    user.email.toLowerCase() === adminEmail.toLowerCase() &&
+    typeof user.email_confirmed_at === "string" &&
+    user.email_confirmed_at.length > 0 &&
+    (!adminUserId || user.id === adminUserId);
 };
 
 module.exports = {
+  cleanSingleLine,
+  hasRecentInquiryConfirmationLimit,
   insertInquiry,
+  isDateOnOrAfterColomboYesterday,
   isValidDate,
   isValidEmail,
   readBody,

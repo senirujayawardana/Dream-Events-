@@ -2,10 +2,30 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 
 const root = path.resolve(__dirname, "..");
 const siteOrigin = "https://www.dreamevents.com.lk";
 const readFrontend = (file) => fs.readFileSync(path.join(root, "frontend", file), "utf8");
+
+test("date keys use the local calendar date at 01:00 in Asia/Colombo", () => {
+  const source = readFrontend("script.js");
+  const helperMatch = source.match(/const toLocalDateKey = \(date\) => \{[\s\S]*?\n\};/);
+  assert.ok(helperMatch, "script.js should define the local date key helper");
+
+  const previousTimezone = process.env.TZ;
+  process.env.TZ = "Asia/Colombo";
+  try {
+    const localDate = new Date(2026, 11, 1, 1);
+    const toLocalDateKey = vm.runInNewContext(`${helperMatch[0]}; toLocalDateKey`);
+    assert.equal(localDate.getHours(), 1);
+    assert.equal(localDate.toISOString().slice(0, 10), "2026-11-30");
+    assert.equal(toLocalDateKey(localDate), "2026-12-01");
+  } finally {
+    if (previousTimezone === undefined) delete process.env.TZ;
+    else process.env.TZ = previousTimezone;
+  }
+});
 
 test("public pages declare unique titles, descriptions, canonicals, and large social images", () => {
   const pages = [
@@ -188,6 +208,7 @@ test("Vercel enables clean URLs and permanently redirects legacy paths", () => {
   assert.deepEqual(config.redirects, [
     { source: "/index.html", destination: "/", statusCode: 301 },
     { source: "/investor-relations", destination: "/sponsorship", statusCode: 301 },
+    { source: "/investor-relations.html", destination: "/sponsorship", statusCode: 301 },
     { source: "/:path*.html", destination: "/:path", statusCode: 301 },
   ]);
   assert.deepEqual(config.rewrites, [

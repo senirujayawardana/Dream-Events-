@@ -28,20 +28,15 @@
       <section id="admin-login" class="admin-login">
         <p class="eyebrow"><span class="eyebrow-line"></span> PRIVATE SITE MANAGER</p>
         <h1>Welcome <em>back.</em></h1>
-        <p>Sign in with the authorized Dream Events admin email and password.</p>
+        <p>Enter the authorized Dream Events admin email to receive a secure sign-in link.</p>
         <form id="admin-login-form" class="admin-login-form">
           <label class="reservation-field">
             <span>Admin email</span>
             <input type="email" name="email" autocomplete="email" required />
           </label>
-          <label class="reservation-field">
-            <span>Password</span>
-            <input type="password" name="password" autocomplete="current-password" required />
-          </label>
           <p class="admin-feedback" id="admin-login-feedback" role="status" aria-live="polite" hidden></p>
-          <button type="submit" class="button button-dark">Sign in <span aria-hidden="true">↗</span></button>
+          <button type="submit" class="button button-dark">Email me a sign-in link <span aria-hidden="true">↗</span></button>
         </form>
-        <button type="button" class="button button-outline admin-login-link-button" id="admin-email-link">Email me a sign-in link instead</button>
       </section>
 
       <section id="admin-dashboard" hidden>
@@ -87,6 +82,7 @@
           </form>
           <p class="admin-feedback" data-list-feedback="events" role="status" aria-live="polite"></p>
           <div class="admin-record-list" data-record-list="events"></div>
+          <button type="button" class="button button-outline admin-load-older" data-load-older="events" hidden>Load older</button>
         </section>
 
         <section class="admin-panel" id="panel-testimonials" role="tabpanel" aria-labelledby="tab-testimonials" data-admin-panel="testimonials" hidden>
@@ -108,6 +104,7 @@
           </form>
           <p class="admin-feedback" data-list-feedback="testimonials" role="status" aria-live="polite"></p>
           <div class="admin-record-list" data-record-list="testimonials"></div>
+          <button type="button" class="button button-outline admin-load-older" data-load-older="testimonials" hidden>Load older</button>
         </section>
 
         <section class="admin-panel" id="panel-sponsors" role="tabpanel" aria-labelledby="tab-sponsors" data-admin-panel="sponsors" hidden>
@@ -129,12 +126,14 @@
           </form>
           <p class="admin-feedback" data-list-feedback="sponsors" role="status" aria-live="polite"></p>
           <div class="admin-record-list" data-record-list="sponsors"></div>
+          <button type="button" class="button button-outline admin-load-older" data-load-older="sponsors" hidden>Load older</button>
         </section>
 
         <section class="admin-panel" id="panel-inquiries" role="tabpanel" aria-labelledby="tab-inquiries" data-admin-panel="inquiries" hidden>
           <div class="admin-panel-heading"><div><h2>Customer inquiries</h2><p>Track reservations, event questions, and partnership leads.</p></div></div>
           <p class="admin-feedback" data-list-feedback="inquiries" role="status" aria-live="polite"></p>
           <div class="admin-record-list" data-record-list="inquiries"></div>
+          <button type="button" class="button button-outline admin-load-older" data-load-older="inquiries" hidden>Load older</button>
         </section>
       </section>
     </main>

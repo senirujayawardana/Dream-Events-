@@ -1,3 +1,11 @@
+const toLocalDateKey = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
+const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 const menuToggle = document.querySelector(".menu-toggle");
 const primaryNav = document.querySelector(".primary-nav");
 
@@ -41,7 +49,7 @@ let butterflyWindX = 0;
 let butterflyWindY = 0;
 let previousScrollY = window.scrollY;
 const updateButterflyResponses = () => {
-  if (!interactiveButterflies.length || butterflyResponsePending) return;
+  if (!interactiveButterflies.length || reducedMotionQuery.matches || butterflyResponsePending) return;
   butterflyResponsePending = true;
   requestAnimationFrame(() => {
     interactiveButterflies.forEach((butterfly, index) => {
@@ -149,7 +157,7 @@ const updateScrollProgress = () => {
       }
     });
 
-    if (window.matchMedia("(min-width: 651px)").matches) {
+    if (window.matchMedia("(min-width: 651px)").matches && !reducedMotionQuery.matches) {
       parallaxImages.forEach((image) => {
         const bounds = image.parentElement.getBoundingClientRect();
         const distanceFromCenter = (bounds.top + bounds.height / 2 - window.innerHeight / 2) / window.innerHeight;
@@ -178,6 +186,10 @@ const formatNumber = new Intl.NumberFormat("en");
 const animateCount = (element) => {
   const target = Number(element.dataset.countValue);
   if (!Number.isFinite(target)) return;
+  if (reducedMotionQuery.matches) {
+    element.textContent = formatNumber.format(target);
+    return;
+  }
   const duration = 1100;
   const start = performance.now();
   const update = (now) => {
@@ -355,7 +367,7 @@ if (reservationForm) {
   const eventStartDate = reservationForm.querySelector('[name="event_start_date"]');
   const eventEndDate = reservationForm.querySelector('[name="event_end_date"]');
   const turnstile = setupTurnstile(reservationForm, () => Boolean(selectedPackage));
-  const today = new Date().toISOString().slice(0, 10);
+  const today = toLocalDateKey(new Date());
   eventStartDate.min = today;
   eventEndDate.min = today;
 
@@ -439,7 +451,7 @@ document.querySelectorAll("#event-inquiry-form, #sponsor-inquiry-form").forEach(
   const submitButton = form.querySelector('button[type="submit"]');
   const turnstile = setupTurnstile(form);
   const preferredDate = form.querySelector('[name="preferred_date"]');
-  if (preferredDate) preferredDate.min = new Date().toISOString().slice(0, 10);
+  if (preferredDate) preferredDate.min = toLocalDateKey(new Date());
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -507,7 +519,7 @@ if (eventCalendar) {
   const previousMonth = document.querySelector("#calendar-previous");
   const nextMonth = document.querySelector("#calendar-next");
   const todayValue = new Date();
-  const todayKey = `${todayValue.getFullYear()}-${String(todayValue.getMonth() + 1).padStart(2, "0")}-${String(todayValue.getDate()).padStart(2, "0")}`;
+  const todayKey = toLocalDateKey(todayValue);
   let visibleMonth = new Date(todayValue.getFullYear(), todayValue.getMonth(), 1);
   let selectedDate = null;
   let upcomingEvents = [];

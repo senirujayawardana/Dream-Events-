@@ -1,15 +1,14 @@
 const {
+  cleanSingleLine,
+  hasRecentInquiryConfirmationLimit,
   insertInquiry,
-  isValidDate,
+  isDateOnOrAfterColomboYesterday,
   isValidEmail,
   readBody,
   respond,
   sendEmail,
   verifyTurnstile,
 } = require("./_lib");
-
-const cleanText = (value, maximum) =>
-  typeof value === "string" ? value.trim().slice(0, maximum) : "";
 
 module.exports = async (request, response) => {
   if (request.method !== "POST") {
@@ -25,21 +24,21 @@ module.exports = async (request, response) => {
   }
 
   const kind = form.kind;
-  const name = cleanText(form.name, 120);
-  const email = cleanText(form.email, 254);
-  const phone = cleanText(form.phone, 32);
-  const eventType = cleanText(form.event_type, 80);
-  const preferredDate = cleanText(form.preferred_date, 10);
-  const venue = cleanText(form.venue, 160);
-  const organization = cleanText(form.organization, 160);
-  const message = cleanText(form.message, 2000);
+  const name = cleanSingleLine(form.name, 120);
+  const email = cleanSingleLine(form.email, 254);
+  const phone = cleanSingleLine(form.phone, 32);
+  const eventType = cleanSingleLine(form.event_type, 80);
+  const preferredDate = cleanSingleLine(form.preferred_date, 10);
+  const venue = cleanSingleLine(form.venue, 160);
+  const organization = cleanSingleLine(form.organization, 160);
+  const message = typeof form.message === "string" ? form.message.trim().slice(0, 2000) : "";
 
   if (
     !["event", "sponsor"].includes(kind) ||
     !name ||
     !isValidEmail(email) ||
     (phone && !/^[0-9\s+()-]{7,32}$/.test(phone)) ||
-    (preferredDate && !isValidDate(preferredDate)) ||
+    (preferredDate && !isDateOnOrAfterColomboYesterday(preferredDate)) ||
     (kind === "event" && (!eventType || !message)) ||
     (kind === "sponsor" && (!organization || !message))
   ) {
@@ -57,6 +56,16 @@ module.exports = async (request, response) => {
       error: error instanceof Error ? error.message : "Bot protection is unavailable.",
     });
     return;
+  }
+
+  let confirmationAllowed = true;
+  let notificationsSent = true;
+  try {
+    confirmationAllowed = !(await hasRecentInquiryConfirmationLimit(email));
+  } catch (error) {
+    confirmationAllowed = false;
+    notificationsSent = false;
+    console.error("Could not check the customer confirmation limit; confirmation skipped:", error.message);
   }
 
   const inquiry = {
@@ -94,7 +103,6 @@ module.exports = async (request, response) => {
     "",
     `Message: ${message}`,
   ].join("\n");
-  let notificationsSent = true;
   try {
     await sendEmail({
       to: process.env.RESERVATION_EMAIL_TO || "dreammakerofc@gmail.com",
@@ -102,11 +110,13 @@ module.exports = async (request, response) => {
       text: details,
       replyTo: email,
     });
-    await sendEmail({
-      to: email,
-      subject: "We received your message — Dream Events",
-      text: `Hi ${name},\n\nThank you for reaching out to Dream Events. We’ve received your ${kind === "sponsor" ? "partnership" : "event"} inquiry and our team will be in touch.\n\nDream Events`,
-    });
+    if (confirmationAllowed) {
+      await sendEmail({
+        to: email,
+        subject: "We received your message — Dream Events",
+        text: `Hi there,\n\nThank you for reaching out to Dream Events. We’ve received your ${kind === "sponsor" ? "partnership" : "event"} inquiry and our team will be in touch.\n\nDream Events`,
+      });
+    }
   } catch (error) {
     notificationsSent = false;
     console.error("An inquiry was saved, but email notification failed:", error.message);

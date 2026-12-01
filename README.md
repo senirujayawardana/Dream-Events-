@@ -16,8 +16,8 @@ Open `http://127.0.0.1:3000`. Public content and form submissions need the Supab
 
 1. Create a Supabase project.
 2. Open the SQL Editor and run [`supabase/schema.sql`](supabase/schema.sql).
-3. In Authentication, create or invite the authorized admin account `jayawardana.seniru@gmail.com` and set a password for it. Disable public sign-ups.
-4. Configure the Supabase site URL and redirect allow list to include your deployed domain and its `/admin.html` path.
+3. In Authentication, create or invite the authorized admin account `admin@example.com`, confirm its email, and disable public sign-ups.
+4. Configure the Supabase redirect allow list to include `https://www.dreamevents.com.lk/admin`; if you use the local preview, also include `http://127.0.0.1:3000/admin`.
 5. Copy the project URL, anon key, and service-role key from the Supabase API settings.
 
 The service-role key is server-only. Never add it to frontend files or commit it to source control.
@@ -37,7 +37,8 @@ Add these variables to the Vercel project (and redeploy after changing them). `.
 | `SUPABASE_URL` | Supabase project URL |
 | `SUPABASE_ANON_KEY` | Supabase anon/public key; used only for validating admin sessions and authentication |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service-role key; server-side only |
-| `ADMIN_EMAIL` | `jayawardana.seniru@gmail.com` |
+| `ADMIN_EMAIL` | `admin@example.com` |
+| `ADMIN_USER_ID` | Optional Supabase Auth user UUID; set it to restrict access to that exact user |
 | `PUBLIC_SITE_URL` | `https://www.dreamevents.com.lk` |
 | `RESEND_API_KEY` | Resend API key |
 | `RESEND_FROM_EMAIL` | Verified sender, for example `Dream Events <notifications@your-verified-domain>` |
@@ -45,13 +46,13 @@ Add these variables to the Vercel project (and redeploy after changing them). `.
 | `TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key for the public form widgets |
 | `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile secret key; server-side only |
 
-`PUBLIC_SITE_URL` powers the admin magic-link redirect. Add the deployed URL to Supabase's allowed redirect URLs as well. If the admin account does not have a password yet, use Supabase Authentication to set one; the admin page also keeps email-link sign-in available. The public page canonicals, social URLs, robots file, and sitemap use `https://www.dreamevents.com.lk`; update those if the production domain changes.
+`PUBLIC_SITE_URL` powers the admin magic-link redirect. Ensure the Supabase redirect allow list contains `https://www.dreamevents.com.lk/admin` and, if used, `http://127.0.0.1:3000/admin`. The admin page uses magic-link-only sign-in and requires the Supabase user's email to be confirmed. Set `ADMIN_USER_ID` to the authorized user's Supabase Auth UUID for an additional identity check. The public page canonicals, social URLs, robots file, and sitemap use `https://www.dreamevents.com.lk`; update those if the production domain changes.
 
 Create a Cloudflare Turnstile widget for the domains serving the site, then add its site and secret keys to Vercel and redeploy. The public inquiry and reservation APIs reject submissions without a valid Turnstile token. Until both keys are configured, online forms remain unavailable and show an email contact fallback. Never put the secret key in frontend code.
 
 ## Site manager
 
-Visit `/admin.html` and sign in with the authorized admin email and password, or request a one-time email sign-in link. The server accepts only the email in `ADMIN_EMAIL`, and verifies each dashboard request against Supabase Auth. The manager supports:
+Visit `/admin` and request a one-time email sign-in link for the authorized admin email. The server accepts only the email in `ADMIN_EMAIL`, requires a confirmed Supabase Auth email, optionally matches `ADMIN_USER_ID`, and verifies each dashboard request against Supabase Auth. Signing out also revokes the Supabase session. The manager supports:
 
 - Publishing or editing upcoming event calendar entries.
 - Publishing approved client testimonials and partner logos.
@@ -64,7 +65,8 @@ New content remains unpublished until explicitly approved in the manager. Add ev
 - `POST /api/reservation` saves package reservations and emails the team and customer.
 - `POST /api/inquiry` handles event and sponsor inquiries.
 - `GET /api/content?type=events|testimonials|sponsors` returns published website content.
-- `/api/admin-auth` authenticates the authorized admin by password or sends a Supabase magic link.
+- `POST /api/admin-auth` sends a Supabase magic link to the authorized admin.
+- `POST /api/admin-logout` revokes the current Supabase session.
 - `/api/admin?resource=events|testimonials|sponsors|inquiries` provides authenticated dashboard operations.
 - `/api/health` is the deployment health check.
 

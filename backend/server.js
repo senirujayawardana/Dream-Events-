@@ -6,17 +6,13 @@ const reservationHandler = require("../api/reservation");
 const apiHandlers = {
   "/api/admin": require("../api/admin"),
   "/api/admin-auth": require("../api/admin-auth"),
+  "/api/admin-logout": require("../api/admin-logout"),
   "/api/content": require("../api/content"),
   "/api/inquiry": require("../api/inquiry"),
   "/api/reservation": reservationHandler,
   "/api/security-config": require("../api/security-config"),
 };
 const frontendRoot = path.resolve(__dirname, "..", "frontend");
-const port = Number(process.env.PORT || 3000);
-
-if (!Number.isInteger(port) || port < 1 || port > 65535) {
-  throw new Error("PORT must be an integer between 1 and 65535.");
-}
 
 const contentTypes = {
   ".css": "text/css; charset=utf-8",
@@ -44,6 +40,10 @@ const server = http.createServer((request, response) => {
   try {
     requestUrl = new URL(request.url || "/", "http://localhost");
     pathname = decodeURIComponent(requestUrl.pathname);
+    if (pathname.includes("\0")) {
+      sendText(response, 400, "Invalid request path.");
+      return;
+    }
   } catch {
     sendText(response, 400, "Invalid request path.");
     return;
@@ -130,69 +130,95 @@ const server = http.createServer((request, response) => {
     return;
   }
 
-  const relativePath = pathname === "/sponsorship"
-    ? "sponsorship.html"
-    : pathname.replace(/^[/\\]+/, "") || "index.html";
-  const filePath = path.resolve(frontendRoot, relativePath);
-  const pathFromRoot = path.relative(frontendRoot, filePath);
-  if (
-    pathFromRoot === ".." ||
-    pathFromRoot.startsWith(`..${path.sep}`) ||
-    path.isAbsolute(pathFromRoot)
-  ) {
-    sendText(response, 403, "Forbidden.");
-    return;
+  const sendStaticError = (error) => {
+    console.error("Unable to serve static file:", error);
+    if (response.headersSent) {
+      response.destroy();
+    } else {
+      sendText(response, 500, "Unable to read requested file.");
+    }
+  };
+
+  try {
+    const relativePath = pathname === "/sponsorship"
+      ? "sponsorship.html"
+      : pathname.replace(/^[/\\]+/, "") || "index.html";
+    const filePath = path.resolve(frontendRoot, relativePath);
+    const pathFromRoot = path.relative(frontendRoot, filePath);
+    if (
+      pathFromRoot === ".." ||
+      pathFromRoot.startsWith(`..${path.sep}`) ||
+      path.isAbsolute(pathFromRoot)
+    ) {
+      sendText(response, 403, "Forbidden.");
+      return;
+    }
+
+    const serveFile = (requestedFilePath, allowCleanFallback) => fs.stat(requestedFilePath, (statError, stats) => {
+      try {
+        if (statError) {
+          const notFound = statError.code === "ENOENT" || statError.code === "ENOTDIR";
+          if (notFound && allowCleanFallback) {
+            serveFile(`${requestedFilePath}.html`, false);
+            return;
+          }
+          if (!notFound) console.error("Unable to inspect requested file:", statError);
+          sendText(response, notFound ? 404 : 500, notFound ? "Not found." : "Unable to read requested file.");
+          return;
+        }
+
+        if (!stats.isFile()) {
+          sendText(response, 404, "Not found.");
+          return;
+        }
+
+        const extension = path.extname(requestedFilePath).toLowerCase();
+        response.writeHead(200, {
+          "Cache-Control": "no-cache",
+          "Content-Length": stats.size,
+          "Content-Type": contentTypes[extension] || "application/octet-stream",
+          "X-Content-Type-Options": "nosniff",
+        });
+
+        if (request.method === "HEAD") {
+          response.end();
+          return;
+        }
+
+        const fileStream = fs.createReadStream(requestedFilePath);
+        fileStream.on("error", (streamError) => {
+          console.error("Unable to stream requested file:", streamError);
+          if (response.headersSent) {
+            response.destroy();
+          } else {
+            sendText(response, 500, "Unable to read requested file.");
+          }
+        });
+        fileStream.pipe(response);
+      } catch (error) {
+        sendStaticError(error);
+      }
+    });
+    serveFile(filePath, path.extname(filePath) === "");
+  } catch (error) {
+    sendStaticError(error);
+  }
+});
+
+if (require.main === module) {
+  const port = Number(process.env.PORT || 3000);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error("PORT must be an integer between 1 and 65535.");
   }
 
-  const serveFile = (requestedFilePath, allowCleanFallback) => fs.stat(requestedFilePath, (statError, stats) => {
-    if (statError) {
-      const notFound = statError.code === "ENOENT" || statError.code === "ENOTDIR";
-      if (notFound && allowCleanFallback) {
-        serveFile(`${requestedFilePath}.html`, false);
-        return;
-      }
-      if (!notFound) console.error("Unable to inspect requested file:", statError);
-      sendText(response, notFound ? 404 : 500, notFound ? "Not found." : "Unable to read requested file.");
-      return;
-    }
-
-    if (!stats.isFile()) {
-      sendText(response, 404, "Not found.");
-      return;
-    }
-
-    const extension = path.extname(requestedFilePath).toLowerCase();
-    response.writeHead(200, {
-      "Cache-Control": "no-cache",
-      "Content-Length": stats.size,
-      "Content-Type": contentTypes[extension] || "application/octet-stream",
-      "X-Content-Type-Options": "nosniff",
-    });
-
-    if (request.method === "HEAD") {
-      response.end();
-      return;
-    }
-
-    const fileStream = fs.createReadStream(requestedFilePath);
-    fileStream.on("error", (streamError) => {
-      console.error("Unable to stream requested file:", streamError);
-      if (response.headersSent) {
-        response.destroy(streamError);
-      } else {
-        sendText(response, 500, "Unable to read requested file.");
-      }
-    });
-    fileStream.pipe(response);
+  server.on("error", (error) => {
+    console.error("Dream Events server failed to start:", error);
+    process.exitCode = 1;
   });
-  serveFile(filePath, path.extname(filePath) === "");
-});
 
-server.on("error", (error) => {
-  console.error("Dream Events server failed to start:", error);
-  process.exitCode = 1;
-});
+  server.listen(port, "127.0.0.1", () => {
+    console.log(`Dream Events is running at http://127.0.0.1:${port}`);
+  });
+}
 
-server.listen(port, "127.0.0.1", () => {
-  console.log(`Dream Events is running at http://127.0.0.1:${port}`);
-});
+module.exports = server;

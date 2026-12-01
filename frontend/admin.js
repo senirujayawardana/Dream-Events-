@@ -17,6 +17,14 @@ const resourceLabels = {
   sponsors: "No partner logos have been added yet.",
   inquiries: "No customer inquiries yet.",
 };
+const adminPageSize = 100;
+const resourceOffsets = { events: 0, testimonials: 0, sponsors: 0, inquiries: 0 };
+const loadedRecords = {
+  events: new Map(),
+  testimonials: new Map(),
+  sponsors: new Map(),
+  inquiries: new Map(),
+};
 
 const setFeedback = (element, message, isError = false) => {
   element.textContent = message;
@@ -53,11 +61,28 @@ const showDashboard = (isSignedIn) => {
   dashboard.hidden = !isSignedIn;
 };
 
-const signOut = () => {
+const signOut = async () => {
+  const token = accessToken;
   sessionStorage.removeItem(sessionKey);
   accessToken = null;
   showDashboard(false);
-  if (loginFeedback) setFeedback(loginFeedback, "You have been signed out.");
+  if (!token) {
+    if (loginFeedback) setFeedback(loginFeedback, "You have been signed out.");
+    return;
+  }
+
+  try {
+    const response = await fetch("/api/admin-logout", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!response.ok) throw new Error(`The sign-out request failed (HTTP ${response.status}).`);
+    if (loginFeedback) setFeedback(loginFeedback, "You have been signed out.");
+  } catch {
+    if (loginFeedback) {
+      setFeedback(loginFeedback, "You have been signed out on this device, but the server could not revoke the session.", true);
+    }
+  }
 };
 
 const renderText = (tag, text, className) => {
@@ -147,33 +172,52 @@ const renderInquiry = (record) => {
   return card;
 };
 
-const loadResource = async (resource) => {
+const loadResource = async (resource, append = false) => {
   const feedback = document.querySelector(`[data-list-feedback="${resource}"]`);
   const list = document.querySelector(`[data-record-list="${resource}"]`);
-  setFeedback(feedback, "Loading…");
-  list.replaceChildren();
+  const loadOlderButton = document.querySelector(`[data-load-older="${resource}"]`);
+  const offset = append ? resourceOffsets[resource] + adminPageSize : 0;
+  if (!append) {
+    resourceOffsets[resource] = 0;
+    loadedRecords[resource].clear();
+    list.replaceChildren();
+    if (loadOlderButton) loadOlderButton.hidden = true;
+  }
+  setFeedback(feedback, append ? "Loading older records…" : "Loading…");
+  if (loadOlderButton) loadOlderButton.disabled = true;
   try {
-    const records = await apiRequest(`/api/admin?resource=${resource}`);
+    const records = await apiRequest(`/api/admin?resource=${resource}&limit=${adminPageSize}&offset=${offset}`);
     if (!Array.isArray(records)) throw new Error("The dashboard returned an unexpected response.");
-    setFeedback(feedback, records.length ? "" : resourceLabels[resource]);
     records.forEach((record) => {
+      loadedRecords[resource].set(record.id, record);
       list.append(resource === "inquiries" ? renderInquiry(record) : renderPublishedCard(resource, record));
     });
+    resourceOffsets[resource] = offset;
+    setFeedback(feedback, list.childElementCount ? "" : resourceLabels[resource]);
+    if (loadOlderButton) {
+      loadOlderButton.hidden = records.length < adminPageSize;
+      loadOlderButton.disabled = false;
+    }
   } catch (error) {
     setFeedback(feedback, error.message, true);
+    if (loadOlderButton) loadOlderButton.disabled = false;
   }
 };
 
-const loadAllResources = () => ["events", "testimonials", "sponsors", "inquiries"].forEach(loadResource);
+const loadAllResources = () => ["events", "testimonials", "sponsors", "inquiries"].forEach((resource) => loadResource(resource));
 
-const submitAdminAuth = async (payload, button, mode) => {
+document.querySelectorAll("[data-load-older]").forEach((button) => {
+  button.addEventListener("click", () => loadResource(button.dataset.loadOlder, true));
+});
+
+const submitAdminAuth = async (email, button) => {
   button.disabled = true;
-  setFeedback(loginFeedback, mode === "password" ? "Signing you in…" : "Sending a secure sign-in link…");
+  setFeedback(loginFeedback, "Sending a secure sign-in link…");
   try {
     const response = await fetch("/api/admin-auth", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ email }),
     });
     let result;
     try {
@@ -186,19 +230,7 @@ const submitAdminAuth = async (payload, button, mode) => {
         ? result.error
         : `Unable to sign in (HTTP ${response.status}).`);
     }
-    if (mode === "password") {
-      if (typeof result?.access_token !== "string" || !result.access_token) {
-        throw new Error("The sign-in service returned an invalid response.");
-      }
-      accessToken = result.access_token;
-      sessionStorage.setItem(sessionKey, accessToken);
-      loginForm.reset();
-      setFeedback(loginFeedback, "");
-      showDashboard(true);
-      loadAllResources();
-    } else {
-      setFeedback(loginFeedback, result?.message || "Check your email for the sign-in link.");
-    }
+    setFeedback(loginFeedback, result?.message || "Check your email for the sign-in link.");
   } catch (error) {
     setFeedback(loginFeedback, error instanceof Error ? error.message : "Unable to sign in.", true);
   } finally {
@@ -210,18 +242,7 @@ if (loginForm) {
   loginForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     const button = loginForm.querySelector('button[type="submit"]');
-    const formData = new FormData(loginForm);
-    submitAdminAuth({
-      mode: "password",
-      email: formData.get("email"),
-      password: formData.get("password"),
-    }, button, "password");
-  });
-
-  document.querySelector("#admin-email-link")?.addEventListener("click", (event) => {
-    const email = loginForm.elements.namedItem("email");
-    if (!email.reportValidity()) return;
-    submitAdminAuth({ mode: "magic_link", email: email.value }, event.currentTarget, "magic_link");
+    submitAdminAuth(loginForm.elements.namedItem("email").value, button);
   });
 }
 
@@ -298,8 +319,7 @@ document.addEventListener("click", async (event) => {
     const resource = edit.dataset.editRecord;
     const form = document.querySelector(`[data-record-form="${resource}"]`);
     try {
-      const records = await apiRequest(`/api/admin?resource=${resource}`);
-      const record = records.find((item) => item.id === edit.dataset.recordId);
+      const record = loadedRecords[resource].get(edit.dataset.recordId);
       if (!record) throw new Error("This record is no longer available.");
       Object.entries(record).forEach(([key, value]) => {
         if (form.elements[key]) {

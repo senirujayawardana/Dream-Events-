@@ -48,7 +48,7 @@ button { font: inherit; }
 .nav-cta span { padding-left: 12px; color: var(--teal-dark); }
 .menu-toggle { display: none; }
 
-.hero { position: relative; min-height: 640px; height: min(760px, calc(100svh - 84px)); padding: 0 7.1%; display: grid; grid-template-columns: 1fr 1.05fr; align-items: center; overflow: hidden; }
+.hero { position: relative; min-height: 640px; height: min(760px, calc(100vh - 84px)); height: min(760px, calc(100svh - 84px)); padding: 0 7.1%; display: grid; grid-template-columns: 1fr 1.05fr; align-items: center; overflow: hidden; }
 .hero::before { content: ""; position: absolute; z-index: 0; width: 310px; height: 480px; top: -185px; right: -75px; border-radius: 48% 0 0 52%; background: #d7eff2; transform: rotate(-17deg); }
 .hero::after { content: ""; position: absolute; z-index: 0; width: 220px; height: 285px; right: -138px; top: 50px; border: 20px solid rgba(43, 95, 128, .15); border-radius: 50%; transform: rotate(-24deg); }
 .hero-copy { position: relative; z-index: 2; padding: 25px 0 60px; animation: hero-copy-arrive .95s .12s cubic-bezier(.2,.7,.25,1) both; }
@@ -359,7 +359,7 @@ h1 em, h2 em { color: var(--teal); font-weight: 500; }
 .reservation-form-intro { margin-bottom: 24px; color: var(--muted); line-height: 1.7; }
 #reservation-form { display: grid; gap: 18px; }
 .reservation-field { display: grid; gap: 8px; font-size: 14px; font-weight: 700; }
-.reservation-field input, .reservation-field textarea, .reservation-field select { width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid rgba(38,63,94,.22); border-radius: 0; background: white; color: var(--ink); font: 500 15px var(--sans); }
+.reservation-field input, .reservation-field textarea, .reservation-field select { width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid rgba(38,63,94,.22); border-radius: 0; background: white; color: var(--ink); font: 500 16px var(--sans); }
 .reservation-field textarea { resize: vertical; }
 .reservation-field input:focus, .reservation-field textarea:focus { outline: 2px solid rgba(49,139,139,.35); border-color: var(--teal); }
 .reservation-privacy { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
@@ -556,7 +556,7 @@ button.calendar-day:hover, button.calendar-day.is-selected { background: #e9f4f6
 .admin-page { background: #f7fafb; }
 .admin-header { border-bottom: 1px solid var(--line); }
 .admin-header > .text-link { font-size: 14px; font-weight: 700; }
-.admin-main { max-width: 1160px; min-height: calc(100vh - 84px); margin: 0 auto; padding: 76px 7% 100px; }
+.admin-main { max-width: 1160px; min-height: calc(100vh - 84px); min-height: calc(100svh - 84px); margin: 0 auto; padding: 76px 7% 100px; }
 .admin-login { max-width: 480px; margin: 50px auto; padding: 36px; border: 1px solid var(--line); background: white; }
 .admin-login h1, .admin-title-row h1 { margin: 20px 0 13px; font-size: clamp(47px, 6vw, 67px); line-height: 1; }
 .admin-login > p:not(.eyebrow), .admin-title-row > div > p:last-child { color: var(--muted); font-size: 14px; line-height: 1.8; }
@@ -598,6 +598,8 @@ button.calendar-day:hover, button.calendar-day.is-selected { background: #e9f4f6
 .admin-record-actions button:hover { border-color: var(--teal); color: var(--teal-dark); }
 .admin-record-status { color: var(--teal-dark); font-size: 12px; font-weight: 700; }
 .admin-inquiry-card { align-items: flex-start; }
+.admin-load-older { margin-top: 16px; }
+.admin-load-older:disabled { opacity: .55; cursor: wait; }
 
 @media (min-width: 1500px) {
   .hero, .site-header { padding-left: max(7.1%, calc((100% - 1300px)/2)); padding-right: max(7.1%, calc((100% - 1300px)/2)); }
@@ -605,7 +607,7 @@ button.calendar-day:hover, button.calendar-day.is-selected { background: #e9f4f6
   .hero h1 { font-size: clamp(64px, 4.2vw, 82px); }
 }
 @media (min-width: 901px) and (max-height: 800px) {
-  .hero { height: min(760px, calc(100svh - 84px)); min-height: 0; }
+  .hero { height: min(760px, calc(100vh - 84px)); height: min(760px, calc(100svh - 84px)); min-height: 0; }
   .hero-copy { padding: 18px 0 34px; }
   .hero h1 { margin: 24px 0 18px -5px; font-size: clamp(52px, 4.7vw, 68px); }
   .hero-actions { margin-top: 24px; }
@@ -677,7 +679,7 @@ button.calendar-day:hover, button.calendar-day.is-selected { background: #e9f4f6
   .site-header { height: 76px; }
   .home-footer .footer-main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 8%; }
   .home-footer .footer-about { grid-column: 1 / -1; }
-  .menu-toggle { display: flex; width: 38px; height: 38px; padding: 9px 5px; flex-direction: column; justify-content: center; gap: 6px; border: 0; background: transparent; cursor: pointer; }
+  .menu-toggle { display: flex; width: 44px; height: 44px; padding: 9px 5px; flex-direction: column; justify-content: center; gap: 6px; border: 0; background: transparent; cursor: pointer; }
   .menu-toggle > span:not(.sr-only) { width: 25px; height: 1px; background: var(--ink); transition: transform .2s ease; }
   .menu-toggle[aria-expanded="true"] > span:first-child { transform: translateY(3.5px) rotate(45deg); }
   .menu-toggle[aria-expanded="true"] > span:nth-child(2) { transform: translateY(-3.5px) rotate(-45deg); }
@@ -690,7 +692,7 @@ button.calendar-day:hover, button.calendar-day.is-selected { background: #e9f4f6
   html { scroll-padding-top: 68px; }
   .site-header { height: 68px; padding: 0 6%; }
   .brand-logo { width: 119px; height: 64px; }
-  .menu-toggle { display: flex; width: 38px; height: 38px; padding: 9px 5px; flex-direction: column; justify-content: center; gap: 6px; border: 0; background: transparent; cursor: pointer; }
+  .menu-toggle { display: flex; width: 44px; height: 44px; padding: 9px 5px; flex-direction: column; justify-content: center; gap: 6px; border: 0; background: transparent; cursor: pointer; }
   .menu-toggle > span:not(.sr-only) { width: 25px; height: 1px; background: var(--ink); transition: transform .2s ease; }
   .menu-toggle[aria-expanded="true"] > span:first-child { transform: translateY(3.5px) rotate(45deg); }
   .menu-toggle[aria-expanded="true"] > span:nth-child(2) { transform: translateY(-3.5px) rotate(-45deg); }
@@ -859,24 +861,45 @@ button.calendar-day:hover, button.calendar-day.is-selected { background: #e9f4f6
   .calendar-weekday, .calendar-day { min-height: 45px; font-size: 13px; }
   .calendar-weekday { min-height: 34px; font-size: 11px; }
   .calendar-month { min-width: 130px; font-size: 14px; }
-  .calendar-nav { width: 38px; height: 38px; }
+  .calendar-nav { width: 44px; height: 44px; }
   .event-card-grid, .testimonial-grid { grid-template-columns: 1fr; }
   .event-card > img { height: 190px; }
   .portfolio-filters { gap: 6px; margin-bottom: 14px; }
-  .portfolio-filters button { padding: 9px 10px; font-size: 12px; }
+  .portfolio-filters button { min-height: 44px; padding: 9px 10px; font-size: 12px; }
   .faq-section { padding: 68px 7%; }
   .faq-item summary { font-size: 14px; }
   .public-inquiry-panel, .sponsor-form-panel { margin-top: 27px; padding: 21px 16px; }
   .public-inquiry-form { grid-template-columns: 1fr; gap: 13px; }
   .inquiry-message-field, .public-inquiry-form > .inquiry-status, .public-inquiry-form > .reservation-submit { grid-column: auto; }
   .public-inquiry-form .reservation-submit { justify-self: stretch; }
-  .admin-main { min-height: calc(100vh - 68px); padding: 46px 6% 70px; }
+  .admin-main { min-height: calc(100vh - 68px); min-height: calc(100svh - 68px); padding: 46px 6% 70px; }
   .admin-login { margin: 15px auto; padding: 25px 20px; }
   .admin-title-row, .admin-panel-heading { align-items: flex-start; flex-direction: column; }
   .admin-tabs { gap: 6px; }
-  .admin-tabs button { padding: 10px 11px; font-size: 12px; }
+  .admin-tabs button { min-height: 44px; padding: 10px 11px; font-size: 12px; }
   .admin-record-form { grid-template-columns: 1fr; padding: 17px; }
   .admin-form-wide { grid-column: auto; }
   .admin-record-card { align-items: flex-start; flex-direction: column; gap: 12px; }
   .admin-record-actions { justify-content: flex-start; }
+  .admin-record-actions button, .admin-record-actions select { min-height: 44px; }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .primary-nav > a, .calendar-nav, .calendar-disclosure-summary, .portfolio-filters button,
+  .admin-tabs button, .admin-record-actions button, .admin-record-actions select {
+    min-height: 44px;
+  }
+  .calendar-nav { width: 44px; height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-delay: 0ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

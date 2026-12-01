@@ -1,5 +1,8 @@
 const {
+  cleanSingleLine,
+  hasRecentInquiryConfirmationLimit,
   insertInquiry,
+  isDateOnOrAfterColomboYesterday,
   isValidDate,
   isValidEmail,
   readBody,
@@ -32,13 +35,13 @@ module.exports = async (request, response) => {
     respond(response, 400, { error: "Enter valid reservation details." });
     return;
   }
-  const customerName = typeof form.customer_name === "string" ? form.customer_name.trim() : "";
-  const mobileNumber = typeof form.mobile_number === "string" ? form.mobile_number.trim() : "";
+  const customerName = cleanSingleLine(form.customer_name, 120);
+  const mobileNumber = cleanSingleLine(form.mobile_number, 20);
   const email = typeof form.email === "string" ? form.email.trim() : "";
   const eventStartDate = typeof form.event_start_date === "string" ? form.event_start_date : "";
   const eventEndDate = typeof form.event_end_date === "string" ? form.event_end_date : "";
   const locationProvided = form.venue !== undefined && form.venue !== null;
-  const venue = typeof form.venue === "string" ? form.venue.trim() : "";
+  const venue = cleanSingleLine(form.venue, 160);
   const guestCountProvided = form.guest_count !== undefined && form.guest_count !== null && form.guest_count !== "";
   const guestCountInput = typeof form.guest_count === "number"
     ? form.guest_count
@@ -63,7 +66,7 @@ module.exports = async (request, response) => {
     customerName.length > 120 ||
     !/^[0-9\s+()-]{7,20}$/.test(mobileNumber) ||
     !isValidEmail(email) ||
-    !isValidDate(eventStartDate) ||
+    !isDateOnOrAfterColomboYesterday(eventStartDate) ||
     !isValidDate(eventEndDate) ||
     eventEndDate < eventStartDate ||
     (locationProvided && typeof form.venue !== "string") ||
@@ -87,6 +90,16 @@ module.exports = async (request, response) => {
       error: error instanceof Error ? error.message : "Bot protection is unavailable.",
     });
     return;
+  }
+
+  let confirmationAllowed = true;
+  let notificationsSent = true;
+  try {
+    confirmationAllowed = !(await hasRecentInquiryConfirmationLimit(email));
+  } catch (error) {
+    confirmationAllowed = false;
+    notificationsSent = false;
+    console.error("Could not check the customer confirmation limit; confirmation skipped:", error.message);
   }
 
   try {
@@ -123,7 +136,6 @@ module.exports = async (request, response) => {
     `Email: ${email}`,
     `Customer comments: ${customerComments || "None"}`,
   ].join("\n");
-  let notificationsSent = true;
   try {
     await sendEmail({
       to: process.env.RESERVATION_EMAIL_TO || "dreammakerofc@gmail.com",
@@ -131,11 +143,13 @@ module.exports = async (request, response) => {
       text: details,
       replyTo: email,
     });
-    await sendEmail({
-      to: email,
-      subject: "We received your package enquiry — Dream Events",
-      text: `Hi ${customerName},\n\nThank you for your interest in ${selectedPackage.name}. We’ve received your details and our team will be in touch to discuss availability and next steps. This enquiry is not a confirmed booking.\n\nDream Events`,
-    });
+    if (confirmationAllowed) {
+      await sendEmail({
+        to: email,
+        subject: "We received your package enquiry — Dream Events",
+        text: `Hi there,\n\nThank you for your interest in ${selectedPackage.name}. We’ve received your details and our team will be in touch to discuss availability and next steps. This enquiry is not a confirmed booking.\n\nDream Events`,
+      });
+    }
   } catch (error) {
     notificationsSent = false;
     console.error("A reservation was saved, but email notification failed:", error.message);
