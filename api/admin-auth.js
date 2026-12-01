@@ -36,7 +36,7 @@ module.exports = async (request, response) => {
   const supabaseBaseUrl = supabaseUrl.replace(/\/+$/, "");
   const endpoint = mode === "password"
     ? `${supabaseBaseUrl}/auth/v1/token?grant_type=password`
-    : `${supabaseBaseUrl}/auth/v1/otp?redirect_to=${encodeURIComponent(new URL("/admin.html", siteUrl).toString())}`;
+    : `${supabaseBaseUrl}/auth/v1/otp?redirect_to=${encodeURIComponent(new URL("/admin", siteUrl).toString())}`;
   const body = mode === "password"
     ? { email, password }
     : { email, create_user: false };

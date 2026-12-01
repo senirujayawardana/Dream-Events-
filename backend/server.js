@@ -40,8 +40,10 @@ const sendText = (response, statusCode, message) => {
 
 const server = http.createServer((request, response) => {
   let pathname;
+  let requestUrl;
   try {
-    pathname = decodeURIComponent(new URL(request.url || "/", "http://localhost").pathname);
+    requestUrl = new URL(request.url || "/", "http://localhost");
+    pathname = decodeURIComponent(requestUrl.pathname);
   } catch {
     sendText(response, 400, "Invalid request path.");
     return;
@@ -92,6 +94,31 @@ const server = http.createServer((request, response) => {
     return;
   }
 
+  if (pathname === "/index.html") {
+    response.writeHead(301, { Location: `/${requestUrl.search}` });
+    response.end();
+    return;
+  }
+  if (pathname === "/investor-relations") {
+    response.writeHead(301, { Location: `/sponsorship${requestUrl.search}` });
+    response.end();
+    return;
+  }
+  if (pathname.endsWith(".html")) {
+    response.writeHead(301, {
+      Location: `${pathname.slice(0, -".html".length)}${requestUrl.search}`,
+    });
+    response.end();
+    return;
+  }
+  if (pathname.length > 1 && pathname.endsWith("/")) {
+    response.writeHead(301, {
+      Location: `${pathname.slice(0, -1)}${requestUrl.search}`,
+    });
+    response.end();
+    return;
+  }
+
   if (pathname === "/api/health") {
     const health = JSON.stringify({ status: "ok", service: "dream-events" });
     response.writeHead(200, {
@@ -103,7 +130,9 @@ const server = http.createServer((request, response) => {
     return;
   }
 
-  const relativePath = pathname.replace(/^[/\\]+/, "") || "index.html";
+  const relativePath = pathname === "/sponsorship"
+    ? "sponsorship.html"
+    : pathname.replace(/^[/\\]+/, "") || "index.html";
   const filePath = path.resolve(frontendRoot, relativePath);
   const pathFromRoot = path.relative(frontendRoot, filePath);
   if (
@@ -115,9 +144,13 @@ const server = http.createServer((request, response) => {
     return;
   }
 
-  fs.stat(filePath, (statError, stats) => {
+  const serveFile = (requestedFilePath, allowCleanFallback) => fs.stat(requestedFilePath, (statError, stats) => {
     if (statError) {
       const notFound = statError.code === "ENOENT" || statError.code === "ENOTDIR";
+      if (notFound && allowCleanFallback) {
+        serveFile(`${requestedFilePath}.html`, false);
+        return;
+      }
       if (!notFound) console.error("Unable to inspect requested file:", statError);
       sendText(response, notFound ? 404 : 500, notFound ? "Not found." : "Unable to read requested file.");
       return;
@@ -128,7 +161,7 @@ const server = http.createServer((request, response) => {
       return;
     }
 
-    const extension = path.extname(filePath).toLowerCase();
+    const extension = path.extname(requestedFilePath).toLowerCase();
     response.writeHead(200, {
       "Cache-Control": "no-cache",
       "Content-Length": stats.size,
@@ -141,7 +174,7 @@ const server = http.createServer((request, response) => {
       return;
     }
 
-    const fileStream = fs.createReadStream(filePath);
+    const fileStream = fs.createReadStream(requestedFilePath);
     fileStream.on("error", (streamError) => {
       console.error("Unable to stream requested file:", streamError);
       if (response.headersSent) {
@@ -152,6 +185,7 @@ const server = http.createServer((request, response) => {
     });
     fileStream.pipe(response);
   });
+  serveFile(filePath, path.extname(filePath) === "");
 });
 
 server.on("error", (error) => {

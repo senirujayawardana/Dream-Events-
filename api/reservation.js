@@ -155,8 +155,8 @@ module.exports = async (request, response) => {
   response.setHeader(
     "Location",
     notificationsSent
-      ? "/reservation-success.html"
-      : "/reservation-success.html?notification=unavailable",
+      ? "/reservation-success"
+      : "/reservation-success?notification=unavailable",
   );
   response.end();
 };

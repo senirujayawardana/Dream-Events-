@@ -31,7 +31,7 @@ test("Vercel sends baseline browser security headers on every route", () => {
 
 test("the admin sign-in page is not indexed or cached", () => {
   const config = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
-  const rule = config.headers.find((item) => item.source === "/admin.html");
+  const rule = config.headers.find((item) => item.source === "/admin");
   const headerMap = new Map(rule?.headers.map(({ key, value }) => [key.toLowerCase(), value]));
 
   assert.equal(headerMap.get("x-robots-tag"), "noindex, nofollow, noarchive");
@@ -43,7 +43,7 @@ test("all public forms include server-verifiable Turnstile challenges", () => {
   const frontend = path.join(root, "frontend");
   const forms = [
     ["index.html", "event-inquiry-form", "inquiry"],
-    ["investor-relations.html", "sponsor-inquiry-form", "inquiry"],
+    ["sponsorship.html", "sponsor-inquiry-form", "inquiry"],
     ["reservation.html", "reservation-form", "reservation"],
   ];
 

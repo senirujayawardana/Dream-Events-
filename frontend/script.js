@@ -413,8 +413,8 @@ if (reservationForm) {
         }
         window.location.assign(
           result.status === "saved_notification_failed"
-            ? "reservation-success.html?notification=unavailable"
-            : "reservation-success.html",
+            ? "/reservation-success?notification=unavailable"
+            : "/reservation-success",
         );
       })
       .catch((error) => {
@@ -499,6 +499,8 @@ portfolioFilters.forEach((filter) => {
 
 const eventCalendar = document.querySelector("#event-calendar");
 if (eventCalendar) {
+  const eventSection = document.querySelector("#upcoming-events");
+  const calendarDisclosure = document.querySelector("#event-calendar-disclosure");
   const monthLabel = document.querySelector("#calendar-month");
   const eventStatus = document.querySelector("#calendar-status");
   const eventList = document.querySelector("#event-list");
@@ -519,6 +521,7 @@ if (eventCalendar) {
 
   const renderEventList = () => {
     const visibleEvents = upcomingEvents.filter((event) => {
+      if (!calendarDisclosure.open) return true;
       const date = getEventDate(event);
       return date.getFullYear() === visibleMonth.getFullYear() &&
         date.getMonth() === visibleMonth.getMonth() &&
@@ -553,7 +556,10 @@ if (eventCalendar) {
         const image = document.createElement("img");
         image.src = event.image_url;
         image.alt = "";
+        image.width = 640;
+        image.height = 360;
         image.loading = "lazy";
+        image.decoding = "async";
         card.prepend(image);
       }
       if (event.ticket_url) {
@@ -626,7 +632,12 @@ if (eventCalendar) {
     selectedDate = null;
     renderCalendar();
   });
+  eventList.hidden = true;
   renderCalendar();
+  calendarDisclosure.addEventListener("toggle", () => {
+    selectedDate = null;
+    renderCalendar();
+  });
 
   fetch("/api/content?type=events")
     .then(async (response) => {
@@ -639,18 +650,24 @@ if (eventCalendar) {
       if (!response.ok) throw new Error(result?.error || "Upcoming events are temporarily unavailable.");
       if (!Array.isArray(result)) throw new Error("The event calendar returned an unexpected response.");
       upcomingEvents = result.filter((item) => /^\d{4}-\d{2}-\d{2}$/.test(item.event_date) && item.event_date >= todayKey);
+      if (!upcomingEvents.length) {
+        eventSection.hidden = true;
+        return;
+      }
+      eventSection.hidden = false;
       eventStatus.hidden = true;
+      eventList.hidden = false;
       renderCalendar();
     })
     .catch((error) => {
       eventStatus.textContent = error instanceof Error ? error.message : "Upcoming events are temporarily unavailable.";
       eventStatus.classList.add("is-error");
-      renderCalendar();
     });
 }
 
 const testimonialList = document.querySelector("#testimonial-list");
 if (testimonialList) {
+  const testimonialSection = document.querySelector("#testimonials");
   const testimonialStatus = document.querySelector("#testimonial-status");
   const clientLogos = document.querySelector("#client-logos");
   fetch("/api/content?type=testimonials")
@@ -660,8 +677,10 @@ if (testimonialList) {
       if (!Array.isArray(result)) throw new Error("Client stories returned an unexpected response.");
       testimonialList.replaceChildren();
       if (!result.length) {
-        testimonialStatus.textContent = "Approved client stories will appear here once they’re added.";
+        testimonialSection.hidden = true;
+        return;
       } else {
+        testimonialSection.hidden = false;
         testimonialStatus.hidden = true;
         result.forEach((item) => {
           const article = document.createElement("article");
@@ -694,11 +713,10 @@ if (testimonialList) {
       if (!Array.isArray(result)) throw new Error("Partner logos returned an unexpected response.");
       clientLogos.replaceChildren();
       if (!result.length) {
-        const empty = document.createElement("p");
-        empty.textContent = "Approved partner logos will appear here.";
-        clientLogos.append(empty);
+        clientLogos.hidden = true;
         return;
       }
+      clientLogos.hidden = false;
       result.forEach((partner) => {
         const wrapper = partner.website_url ? document.createElement("a") : document.createElement("span");
         if (partner.website_url) {
@@ -710,14 +728,23 @@ if (testimonialList) {
         const logo = document.createElement("img");
         logo.src = partner.logo_url;
         logo.alt = partner.name;
+        logo.width = 160;
+        logo.height = 60;
         logo.loading = "lazy";
+        logo.decoding = "async";
+        logo.addEventListener("error", () => {
+          wrapper.classList.add("client-logo-fallback");
+          wrapper.textContent = partner.name;
+        }, { once: true });
         wrapper.append(logo);
         clientLogos.append(wrapper);
       });
     })
     .catch(() => {
       const empty = document.createElement("p");
+      empty.className = "client-logo-status";
       empty.textContent = "Partner logos are temporarily unavailable.";
       clientLogos.replaceChildren(empty);
+      clientLogos.hidden = false;
     });
 }

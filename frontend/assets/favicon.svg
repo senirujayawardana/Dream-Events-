@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="upper" x1="13" y1="8" x2="53" y2="67" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A7F1F5" />
+      <stop offset=".45" stop-color="#55C7E5" />
+      <stop offset="1" stop-color="#267EBB" />
+    </linearGradient>
+    <linearGradient id="lower" x1="18" y1="83" x2="56" y2="52" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#183F78" />
+      <stop offset="1" stop-color="#72D7E5" />
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="16" fill="#F5FBFC" stroke="#B8D7E3" stroke-width="2" />
+  <g transform="translate(2 7) scale(.5)">
+    <path d="M58 48C49 36 42 17 28 8 21 3 12 4 8 10c-4 7 0 19 3 27 5 12 20 20 43 23l4-12Z" fill="#102F5D" />
+    <path d="M57 47C46 34 39 15 27 8 20 4 12 5 8 11c-4 7 1 19 4 26 6 13 21 19 43 22l2-12Z" fill="url(#upper)" />
+    <path d="M57 54C43 48 28 46 18 51 9 56 7 69 14 78c7 10 22 17 31 12 7-4 11-16 13-27l-1-9Z" fill="#102F5D" />
+    <path d="M56 54C42 49 28 47 19 52c-9 5-11 16-5 25 6 9 20 15 29 11 7-4 11-15 14-26l-1-8Z" fill="url(#lower)" />
+    <path d="M62 48C71 36 78 17 92 8c7-5 16-4 20 2 4 7 0 19-3 27-5 12-20 20-43 23l-4-12Z" fill="#102F5D" />
+    <path d="M63 47c11-13 18-32 30-39 7-4 15-3 19 3 4 7-1 19-4 26-6 13-21 19-43 22l-2-12Z" fill="url(#upper)" />
+    <path d="M63 54c14-6 29-8 39-3 9 5 11 18 4 27-7 10-22 17-31 12-7-4-11-16-13-27l1-9Z" fill="#102F5D" />
+    <path d="M64 54c14-5 28-7 37-2 9 5 11 16 5 25-6 9-20 15-29 11-7-4-11-15-14-26l1-8Z" fill="url(#lower)" />
+    <path d="M58 39c-2 7-3 19-2 29 .3 3 1.1 5 2 6 1-.9 1.7-3 2-6 1-10 0-22-2-29Z" fill="#17345F" />
+    <ellipse cx="60" cy="38" rx="3.3" ry="4.5" fill="#17345F" />
+    <path d="M58.5 36c-4-8-8-12-13-13M61.5 36c4-8 8-12 13-13" stroke="#17345F" stroke-width="2.5" stroke-linecap="round" />
+  </g>
+</svg>

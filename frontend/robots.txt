@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
-Disallow: /admin.html
+Disallow: /admin
+Disallow: /reservation
 Disallow: /api/
 
 Sitemap: https://www.dreamevents.com.lk/sitemap.xml

@@ -16,7 +16,7 @@
     <meta name="twitter:title" content="Package Enquiry — Dream Events" />
     <meta name="twitter:description" content="Share your event details with Dream Events to discuss a package." />
     <meta name="theme-color" content="#ffffff" />
-    <link rel="icon" type="image/png" href="assets/dream-events-logo.png" />
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
     <title>Package Enquiry — Dream Events</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -29,20 +29,20 @@
   </head>
   <body class="reservation-page">
     <header class="site-header">
-      <a class="brand" href="index.html#home" aria-label="Dream Events home">
-        <img class="brand-logo" src="assets/dream-events-logo.png" alt="Dream Events" />
+      <a class="brand" href="/#home" aria-label="Dream Events home">
+        <img class="brand-logo" src="assets/dream-events-logo.png" alt="Dream Events" width="430" height="230" />
       </a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">
         <span></span><span></span>
         <span class="sr-only">Toggle navigation</span>
       </button>
       <nav class="primary-nav" id="primary-nav" aria-label="Main navigation">
-        <a href="story.html">Our story</a>
-        <a href="investor-relations.html">Investor relations</a>
-        <a href="index.html#services">What we do</a>
-        <a href="packages.html" aria-current="page">Packages</a>
-        <a href="index.html#past-events">Our work</a>
-        <a class="nav-cta" href="index.html#contact">Let’s talk <span aria-hidden="true">↗</span></a>
+        <a href="/story">Our story</a>
+        <a href="/sponsorship">Sponsorship</a>
+        <a href="/#services">What we do</a>
+        <a href="/packages" aria-current="page">Packages</a>
+        <a href="/#past-events">Our work</a>
+        <a class="nav-cta" href="/#contact">Let’s talk <span aria-hidden="true">↗</span></a>
       </nav>
     </header>
 
@@ -60,7 +60,7 @@
             <h2 id="selected-package-heading">Package details</h2>
             <p class="reservation-package-category" id="selected-package-category"></p>
             <p class="reservation-package-name" id="selected-package-name">Choose a package to continue.</p>
-            <a class="reservation-back-link" href="packages.html">← Back to packages</a>
+            <a class="reservation-back-link" href="/packages">← Back to packages</a>
           </aside>
 
           <div class="reservation-form-panel">
@@ -128,7 +128,7 @@
               <button class="button button-dark reservation-submit" type="submit" disabled>
                 Send package enquiry <span aria-hidden="true">↗</span>
               </button>
-              <p class="reservation-privacy">By submitting, you acknowledge our <a href="privacy.html">Privacy Policy</a>. An enquiry is not a confirmed booking; see our <a href="booking-terms.html">Booking Terms</a>.</p>
+              <p class="reservation-privacy">By submitting, you acknowledge our <a href="/privacy">Privacy Policy</a>. An enquiry is not a confirmed booking; see our <a href="/booking-terms">Booking Terms</a>.</p>
               <p class="turnstile-disclosure">Spam protection by Cloudflare Turnstile.</p>
               <p class="turnstile-fallback">Having trouble? Email <a href="mailto:dreammakerofc@gmail.com">dreammakerofc@gmail.com</a>.</p>
             </form>
@@ -137,43 +137,51 @@
       </section>
     </main>
 
-    <footer class="site-footer">
+    <footer class="site-footer home-footer">
       <div class="footer-main">
         <div class="footer-about">
-          <a class="brand footer-brand" href="index.html#home" aria-label="Dream Events home">
-            <img class="brand-logo" src="assets/dream-events-logo.png" alt="Dream Events" />
+          <a class="brand footer-brand" href="/#home" aria-label="Dream Events home">
+            <img class="brand-logo" src="assets/dream-events-logo.png" alt="Dream Events" width="430" height="230" loading="lazy" decoding="async" />
           </a>
           <p>Creating unforgettable events and shared moments from the Southern Province, Sri Lanka.</p>
           <div class="footer-socials" aria-label="Social media">
-            <a href="https://www.instagram.com/dream_events.lk?psln=dHlvNXVmNWoxNWkz" aria-label="Dream Events on Instagram" target="_blank" rel="noopener noreferrer">
+            <a href="https://www.instagram.com/dream_events.lk/" aria-label="Dream Events on Instagram" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle class="footer-icon-fill" cx="17.7" cy="6.7" r="1"></circle></svg>
             </a>
             <a href="https://www.facebook.com/share/1K8vCjDfs1/" aria-label="Dream Events on Facebook" target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path class="footer-icon-fill" d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.6 1.6-1.6h1.7V3.5c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.2H7.3V13h2.8v8z"></path></svg>
             </a>
-            <a href="https://www.instagram.com/mihiraviye?mdxt=MTQ2Z2MyYmY5OGs5bw==" aria-label="Mihiraviye on Instagram" target="_blank" rel="noopener noreferrer">
-              <img src="assets/butterfly.svg" alt="" aria-hidden="true" />
+            <a href="https://www.instagram.com/mihiraviye/" aria-label="Mihiraviye on Instagram" target="_blank" rel="noopener noreferrer">
+              <img src="assets/butterfly.svg" alt="" aria-hidden="true" width="120" height="100" loading="lazy" decoding="async" />
             </a>
           </div>
         </div>
         <nav class="footer-explore" aria-label="Explore">
           <h2>Explore</h2>
-          <a href="index.html#home">Home</a>
-          <a href="packages.html">Packages</a>
-          <a href="index.html#upcoming-events">Upcoming events</a>
-          <a href="index.html#faq">FAQs</a>
-          <a href="index.html#contact">Contact</a>
-          <a href="index.html#contact">Meet the founders</a>
-          <a href="story.html">Our story</a>
-          <a href="investor-relations.html">Investor relations</a>
+          <a href="/#home">Home</a>
+          <a href="/packages">Packages</a>
+          <a href="/#upcoming-events">Upcoming events</a>
+          <a href="/#faq">FAQs</a>
+          <a href="/#contact">Contact</a>
+          <a href="#founder-contacts">Meet the founders</a>
+          <a href="/story">Our story</a>
+          <a href="/sponsorship">Sponsorship</a>
         </nav>
+        <section class="footer-founders" id="founder-contacts" aria-labelledby="founder-contacts-heading">
+          <h2 class="footer-founders-heading" id="founder-contacts-heading">Contact our founders</h2>
+          <div class="founder-contacts" aria-label="Message a Dream Events co-founder on WhatsApp">
+            <a href="https://wa.me/94710710706"><span>Seniru Jayawardana</span><strong>+94 71 071 0706</strong></a>
+            <a href="https://wa.me/94768101177"><span>Rishitha Rupasinghe</span><strong>+94 76 810 1177</strong></a>
+            <a href="https://wa.me/94784756310"><span>Shihan Dissanayake</span><strong>+94 78 475 6310</strong></a>
+          </div>
+        </section>
       </div>
       <div class="footer-bottom">
         <span class="copyright">© <span id="year">2026</span> Dream Events. All rights reserved.</span>
         <span class="footer-location">Southern Province, Sri Lanka</span>
         <nav class="footer-legal" aria-label="Legal">
-          <a href="privacy.html">Privacy policy</a>
-          <a href="booking-terms.html">Booking terms</a>
+          <a href="/privacy">Privacy policy</a>
+          <a href="/booking-terms">Booking terms</a>
         </nav>
       </div>
     </footer>

@@ -372,7 +372,7 @@ test("non-JavaScript reservation submits retain the email delivery warning", asy
     }, "text/html");
 
     assert.equal(result.statusCode, 303);
-    assert.equal(result.headers.location, "/reservation-success.html?notification=unavailable");
+    assert.equal(result.headers.location, "/reservation-success?notification=unavailable");
   });
 });
 
