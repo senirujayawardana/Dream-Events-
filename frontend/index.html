@@ -9,7 +9,7 @@
     />
     <meta name="robots" content="index,follow,max-image-preview:large" />
     <link rel="canonical" href="https://www.dreamevents.com.lk/" />
-    <meta property="og:title" content="Event Planner in Sri Lanka | Dream Events" />
+    <meta property="og:title" content="Dream Events | Event Planner in Sri Lanka" />
     <meta property="og:description" content="Dream Events plans concerts, festivals, corporate events and weddings in Matara and Southern Province, Sri Lanka. Mihiraviye brought together 3,000+ guests." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Dream Events" />
@@ -18,13 +18,13 @@
     <meta property="og:image" content="https://www.dreamevents.com.lk/assets/mihiraviye/crowd-from-stage.jpeg" />
     <meta property="og:image:alt" content="A performer and a crowd sharing a moment at the Mihiraviye festival in Sri Lanka" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Event Planner in Sri Lanka | Dream Events" />
+    <meta name="twitter:title" content="Dream Events | Event Planner in Sri Lanka" />
     <meta name="twitter:description" content="Dream Events plans concerts, festivals, corporate events and weddings in Matara and Southern Province, Sri Lanka. Mihiraviye brought together 3,000+ guests." />
     <meta name="twitter:image" content="https://www.dreamevents.com.lk/assets/mihiraviye/crowd-from-stage.jpeg" />
     <meta name="twitter:image:alt" content="A performer and a crowd sharing a moment at the Mihiraviye festival in Sri Lanka" />
     <meta name="theme-color" content="#ffffff" />
-    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
-    <title>Event Planner in Sri Lanka | Dream Events</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/dream-events-favicon.svg" sizes="any" />
+    <title>Dream Events | Event Planner in Sri Lanka</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -61,9 +61,9 @@
         "@context": "https://schema.org",
         "@type": "WebSite",
         "@id": "https://www.dreamevents.com.lk/#website",
-        "url": "https://www.dreamevents.com.lk/",
+        "url": "https://www.dreamevents.com.lk",
         "name": "Dream Events",
-        "alternateName": "Dream Events Sri Lanka",
+        "alternateName": ["Dream Events Sri Lanka", "dreamevents.com.lk"],
         "inLanguage": "en-LK",
         "publisher": {
           "@id": "https://www.dreamevents.com.lk/#organization"
@@ -72,6 +72,7 @@
     </script>
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
     <header class="site-header">
       <a class="brand" href="#home" aria-label="Dream Events home">
         <img class="brand-logo" src="assets/dream-events-logo.png" alt="Dream Events" width="430" height="230" />
@@ -92,13 +93,13 @@
       </nav>
     </header>
 
-    <main>
+    <main id="main-content" tabindex="-1">
       <section class="hero" id="home">
         <div class="hero-copy">
           <p class="eyebrow"><span class="eyebrow-line"></span> Southern Province, Sri Lanka</p>
-          <h1>Make your<br />moment mean <em>more.</em></h1>
+          <h1>Dream<br />Events <span class="hero-heading-descriptor">Event planners in Sri Lanka</span></h1>
           <p class="hero-description">
-            Dream Events plans concerts, festivals, corporate experiences, and weddings across Sri Lanka—creating moments worth remembering.
+            Make your moment mean more. Dream Events plans concerts, festivals, corporate experiences, and weddings across Sri Lanka—creating moments worth remembering.
           </p>
           <div class="hero-actions">
             <a class="button button-dark" href="#contact">Let’s create something <span aria-hidden="true">↗</span></a>
@@ -194,7 +195,7 @@
               <p class="calendar-month" id="calendar-month" aria-live="polite"></p>
               <button type="button" class="calendar-nav" id="calendar-next" aria-label="Next month">→</button>
             </div>
-            <div class="calendar-grid" id="event-calendar" role="grid" aria-label="Upcoming event calendar"></div>
+            <div class="calendar-grid" id="event-calendar" role="group" aria-label="Upcoming event dates"></div>
             <p class="content-status" id="calendar-status" role="status" aria-live="polite">Upcoming events will appear here once they’re announced.</p>
           </div>
         </details>
@@ -215,21 +216,21 @@
             <div class="service-icon" aria-hidden="true">♫</div>
             <h3>Concerts<br />& festivals</h3>
             <p>Big stages, brilliant artists and the kind of energy you can feel in your chest.</p>
-            <a href="/concerts-festivals">Explore concerts &amp; festivals <span aria-hidden="true">↗</span></a>
+            <a href="#mihiraviye-gallery">See our concerts &amp; festivals <span aria-hidden="true">↗</span></a>
           </article>
           <article class="service-card service-corporate reveal">
             <div class="service-index">02 / MADE TO CONNECT</div>
             <div class="service-icon" aria-hidden="true">✳</div>
             <h3>Corporate<br />experiences</h3>
             <p>Thoughtful launches, gatherings and celebrations that bring your brand to life.</p>
-            <a href="/corporate-events">Explore corporate events <span aria-hidden="true">↗</span></a>
+            <a href="#past-events">See our corporate event work <span aria-hidden="true">↗</span></a>
           </article>
           <article class="service-card service-wedding reveal">
             <div class="service-index">03 / YOUR KIND OF FOREVER</div>
             <div class="service-icon" aria-hidden="true">♡</div>
             <h3>Weddings<br />& celebrations</h3>
             <p>Personal, heartfelt celebrations, shaped around your story and your people.</p>
-            <a href="/weddings">Explore weddings &amp; celebrations <span aria-hidden="true">↗</span></a>
+            <a href="#past-events">See our weddings &amp; celebrations <span aria-hidden="true">↗</span></a>
           </article>
         </div>
       </section>
@@ -522,11 +523,11 @@
             </details>
             <details class="faq-item">
               <summary>How far ahead should I book?</summary>
-              <p>TODO: Confirm how far ahead customers should book. Our team will follow up to discuss availability and requirements.</p>
+              <p>Share your preferred date and requirements in an inquiry. Our team will discuss availability and next steps with you.</p>
             </details>
             <details class="faq-item">
               <summary>Do you organise events outside the Southern Province?</summary>
-              <p>Include your preferred location in your enquiry. Our team will discuss your requirements and confirm whether we can support your event. TODO: Confirm whether events outside the Southern Province are currently supported.</p>
+              <p>Include your preferred location in your enquiry. Our team will discuss your requirements and confirm whether we can support your event.</p>
             </details>
             <details class="faq-item">
               <summary>Can I see your past events?</summary>

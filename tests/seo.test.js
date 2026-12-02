@@ -75,34 +75,37 @@ test("homepage structured data identifies the site and organization at the canon
   assert.equal(organization.name, "Dream Events");
   assert.ok(organization.sameAs.includes("https://www.instagram.com/dream_events.lk/"));
   assert.ok(website);
+  assert.equal(website.url, siteOrigin);
   assert.equal(website.name, "Dream Events");
-  assert.equal(website.alternateName, "Dream Events Sri Lanka");
+  assert.deepEqual(website.alternateName, ["Dream Events Sri Lanka", "dreamevents.com.lk"]);
   assert.equal(website.publisher["@id"], organization["@id"]);
   assert.match(html, /<meta property="og:site_name" content="Dream Events" \/>/);
 });
 
 test("public pages use a square branded favicon", () => {
   const pages = fs.readdirSync(path.join(root, "frontend")).filter((file) => file.endsWith(".html"));
-  const favicon = fs.readFileSync(path.join(root, "frontend", "assets", "favicon.svg"), "utf8");
+  const favicon = fs.readFileSync(path.join(root, "frontend", "assets", "dream-events-favicon.svg"), "utf8");
 
   assert.match(favicon, /viewBox="0 0 64 64"/);
   pages.forEach((file) => {
-    assert.match(readFrontend(file), /<link rel="icon" type="image\/svg\+xml" href="\/assets\/favicon\.svg" \/>/);
+    assert.match(readFrontend(file), /<link rel="icon" type="image\/svg\+xml" href="\/assets\/dream-events-favicon\.svg" sizes="any" \/>/);
   });
 });
 
 test("homepage SEO copy and service links match the requested search topics", () => {
   const homepage = readFrontend("index.html");
 
-  assert.match(homepage, /<title>Event Planner in Sri Lanka \| Dream Events<\/title>/);
-  assert.match(homepage, /<h1>Make your<br \/>moment mean <em>more\.<\/em><\/h1>/);
+  assert.match(homepage, /<title>Dream Events \| Event Planner in Sri Lanka<\/title>/);
+  assert.match(homepage, /<h1>Dream<br \/>Events <span class="hero-heading-descriptor">Event planners in Sri Lanka<\/span><\/h1>/);
   assert.doesNotMatch(homepage, /class="hero-tagline"/);
   assert.match(homepage, /From Matara,[\s\S]*more than 3,000 guests/);
   assert.match(homepage, /<h2 class="reveal">Concert and festival production in Sri Lanka<\/h2>/);
   assert.match(homepage, /<h2 class="reveal">Weddings and celebrations in the Southern Province<\/h2>/);
-  assert.match(homepage, /<a href="\/concerts-festivals">Explore concerts &amp; festivals/);
-  assert.match(homepage, /<a href="\/corporate-events">Explore corporate events/);
-  assert.match(homepage, /<a href="\/weddings">Explore weddings &amp; celebrations/);
+  assert.match(homepage, /<a href="#mihiraviye-gallery">See our concerts &amp; festivals/);
+  assert.match(homepage, /<a href="#past-events">See our corporate event work/);
+  assert.match(homepage, /<a href="#past-events">See our weddings &amp; celebrations/);
+  assert.match(homepage, /id="mihiraviye-gallery"/);
+  assert.match(homepage, /id="past-events"/);
 });
 
 test("static images have dimensions, WebP sources, and async lazy decoding", () => {
@@ -151,7 +154,7 @@ test("site fonts use swap and preconnect to both Google font hosts", () => {
   });
 });
 
-test("homepage FAQs use the requested questions and flag missing policy details", () => {
+test("homepage FAQs use the requested questions without exposing TODO placeholders", () => {
   const homepage = readFrontend("index.html");
   const faq = homepage.match(/<div class="faq-list">([\s\S]*?)<\/div>\s*<\/div>\s*<\/section>/)?.[1];
   assert.ok(faq, "the homepage FAQ should exist");
@@ -167,8 +170,10 @@ test("homepage FAQs use the requested questions and flag missing policy details"
   ]);
   assert.equal(answers.length, 5);
   assert.match(answers[0], /LKR 275,000[\s\S]*LKR 4,500,000[\s\S]*LKR 200,000/);
-  assert.match(answers[1], /TODO:/);
-  assert.match(answers[2], /TODO:/);
+  assert.match(answers[1], /Share your preferred date and requirements/);
+  assert.match(answers[1], /discuss availability and next steps/);
+  assert.match(answers[2], /Include your preferred location/);
+  assert.doesNotMatch(faq, /TODO:/);
 });
 
 test("empty event and testimonial results hide their sections without crawler-only text", () => {

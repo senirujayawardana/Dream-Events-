@@ -213,6 +213,7 @@ if ("IntersectionObserver" in window) {
     },
     { threshold: 0.12 },
   );
+  if (!reducedMotionQuery.matches) document.documentElement.classList.add("reveal-ready");
   document.querySelectorAll(".reveal").forEach((element, index) => {
     element.style.setProperty("--reveal-delay", `${(index % 4) * 70}ms`);
     revealObserver.observe(element);
@@ -594,7 +595,6 @@ if (eventCalendar) {
     ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].forEach((day) => {
       const weekday = document.createElement("span");
       weekday.className = "calendar-weekday";
-      weekday.setAttribute("role", "columnheader");
       weekday.textContent = day;
       eventCalendar.append(weekday);
     });
@@ -613,8 +613,9 @@ if (eventCalendar) {
       const dayButton = document.createElement("button");
       dayButton.type = "button";
       dayButton.className = "calendar-day";
+      dayButton.dataset.dateKey = dateKey;
       dayButton.textContent = String(day);
-      dayButton.setAttribute("role", "gridcell");
+      dayButton.setAttribute("aria-pressed", String(dateKey === selectedDate));
       dayButton.setAttribute("aria-label", `${formatEventDate(new Date(yearValue, monthValue, day))}${eventCount ? `, ${eventCount} event${eventCount > 1 ? "s" : ""}` : ""}`);
       if (dateKey === todayKey) dayButton.classList.add("is-today");
       if (dateKey === selectedDate) dayButton.classList.add("is-selected");
@@ -625,6 +626,7 @@ if (eventCalendar) {
       dayButton.addEventListener("click", () => {
         selectedDate = selectedDate === dateKey ? null : dateKey;
         renderCalendar();
+        eventCalendar.querySelector(`[data-date-key="${dateKey}"]`).focus();
         renderEventList();
       });
       eventCalendar.append(dayButton);
