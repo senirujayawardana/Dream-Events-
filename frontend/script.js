@@ -5,7 +5,6 @@ const toLocalDateKey = (date) => {
   return `${year}-${month}-${day}`;
 };
 
-const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 const menuToggle = document.querySelector(".menu-toggle");
 const primaryNav = document.querySelector(".primary-nav");
 
@@ -157,7 +156,7 @@ const updateScrollProgress = () => {
       }
     });
 
-    if (window.matchMedia("(min-width: 651px)").matches && !reducedMotionQuery.matches) {
+    if (window.matchMedia("(min-width: 651px)").matches) {
       parallaxImages.forEach((image) => {
         const bounds = image.parentElement.getBoundingClientRect();
         const distanceFromCenter = (bounds.top + bounds.height / 2 - window.innerHeight / 2) / window.innerHeight;
@@ -186,10 +185,6 @@ const formatNumber = new Intl.NumberFormat("en");
 const animateCount = (element) => {
   const target = Number(element.dataset.countValue);
   if (!Number.isFinite(target)) return;
-  if (reducedMotionQuery.matches) {
-    element.textContent = formatNumber.format(target);
-    return;
-  }
   const duration = 1100;
   const start = performance.now();
   const update = (now) => {
@@ -213,7 +208,7 @@ if ("IntersectionObserver" in window) {
     },
     { threshold: 0.12 },
   );
-  if (!reducedMotionQuery.matches) document.documentElement.classList.add("reveal-ready");
+  document.documentElement.classList.add("reveal-ready");
   document.querySelectorAll(".reveal").forEach((element, index) => {
     element.style.setProperty("--reveal-delay", `${(index % 4) * 70}ms`);
     revealObserver.observe(element);

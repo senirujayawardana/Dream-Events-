@@ -44,6 +44,10 @@ module.exports = async (request, response) => {
 
   if (!result.ok) {
     console.error(`Supabase sign-in request failed with HTTP ${result.status}.`);
+    if (result.status === 429) {
+      respond(response, 429, { error: "Supabase has temporarily rate-limited sign-in emails. Please wait before trying again. The built-in email service allows 2 messages per hour; configure custom SMTP if this limit is too low." });
+      return;
+    }
     respond(response, 502, { error: "A sign-in link could not be sent. Check the Supabase Auth email configuration." });
     return;
   }

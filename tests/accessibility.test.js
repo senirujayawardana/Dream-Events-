@@ -87,13 +87,15 @@ test("form controls provide an opaque keyboard focus indicator", () => {
   assert.match(focusRule[0], /outline-offset:\s*2px/);
 });
 
-test("scroll reveals keep content visible unless their observer is initialized", () => {
+test("scroll animations run regardless of reduced-motion preferences", () => {
   const css = readFrontend("styles.css");
   const script = readFrontend("script.js");
 
   assert.match(css, /\.reveal\s*\{\s*opacity:\s*1;\s*transform:\s*none;/);
   assert.match(css, /\.reveal-ready \.reveal:not\(\.is-visible\)\s*\{\s*opacity:\s*0;/);
-  assert.match(script, /if \(!reducedMotionQuery\.matches\) document\.documentElement\.classList\.add\("reveal-ready"\)/);
+  assert.match(script, /document\.documentElement\.classList\.add\("reveal-ready"\)/);
+  assert.doesNotMatch(script, /prefers-reduced-motion|reducedMotionQuery/);
+  assert.doesNotMatch(css, /prefers-reduced-motion/);
 });
 
 test("butterflies keep flying when reduced motion is enabled", () => {
@@ -103,8 +105,9 @@ test("butterflies keep flying when reduced motion is enabled", () => {
 
   assert.doesNotMatch(html, /butterfly-motion-toggle|Butterfly movement: off/);
   assert.doesNotMatch(script, /butterflyMotionToggle|butterflyMotionEnabled|butterfly-motion-enabled/);
-  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.butterfly-flight-one \{[^}]*animation-duration: 10s !important;[^}]*animation-iteration-count: infinite !important;/);
-  assert.match(css, /\.packages-butterfly-one \{[^}]*animation-duration: 11s !important;[^}]*animation-iteration-count: infinite !important;/);
+  assert.doesNotMatch(css, /prefers-reduced-motion/);
+  assert.match(css, /\.butterfly-flight-one \{[^}]*animation: butterfly-flight-one 10s ease-in-out infinite;/);
+  assert.match(css, /\.packages-butterfly-one \{[^}]*animation: package-butterfly-one 11s ease-in-out infinite;/);
 });
 
 test("event calendar uses a labeled group of native buttons with selected state", () => {

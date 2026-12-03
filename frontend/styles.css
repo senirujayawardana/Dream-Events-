@@ -895,27 +895,3 @@ button.calendar-day:hover, button.calendar-day.is-selected { background: #e9f4f6
   }
   .calendar-nav { width: 44px; height: 44px; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation-delay: 0ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-delay: 0ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .butterfly-flight-one { animation-duration: 10s !important; animation-delay: 0s !important; animation-iteration-count: infinite !important; }
-  .butterfly-flight-two { animation-duration: 11.5s !important; animation-delay: -3s !important; animation-iteration-count: infinite !important; }
-  .butterfly-flight-three { animation-duration: 9.5s !important; animation-delay: -6s !important; animation-iteration-count: infinite !important; }
-  .butterfly-flight-seven { animation-duration: 10.5s !important; animation-delay: -2s !important; animation-iteration-count: infinite !important; }
-  .butterfly-art { animation-duration: 1.55s !important; animation-iteration-count: infinite !important; }
-  .packages-butterfly-one { animation-duration: 11s !important; animation-delay: 0s !important; animation-iteration-count: infinite !important; }
-  .packages-butterfly-two { animation-duration: 13s !important; animation-delay: -4s !important; animation-iteration-count: infinite !important; }
-  .packages-butterfly-three { animation-duration: 12s !important; animation-delay: -7s !important; animation-iteration-count: infinite !important; }
-  .packages-butterfly-four { animation-duration: 14s !important; animation-delay: -2s !important; animation-iteration-count: infinite !important; }
-}

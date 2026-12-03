@@ -245,6 +245,23 @@ test("the authorized admin receives a magic link", async (t) => {
   });
 });
 
+test("admin magic-link requests report Supabase email rate limits clearly", async (t) => {
+  await withEnvironment({
+    ...configuredAdminEnvironment,
+    PUBLIC_SITE_URL: "https://dream-events.example",
+  }, async () => {
+    const originalFetch = global.fetch;
+    t.after(() => { global.fetch = originalFetch; });
+    global.fetch = async () => ({ ok: false, status: 429 });
+
+    const result = await invoke(adminAuthHandler, { email: "admin@example.com" });
+
+    assert.equal(result.statusCode, 429);
+    assert.match(result.body.error, /rate-limited sign-in emails/i);
+    assert.match(result.body.error, /2 messages per hour/i);
+  });
+});
+
 test("magic-link sign-in returns the same generic response for unknown emails", async (t) => {
   await withEnvironment({
     ...configuredAdminEnvironment,
