@@ -96,7 +96,9 @@ test("homepage SEO copy and service links match the requested search topics", ()
   const homepage = readFrontend("index.html");
 
   assert.match(homepage, /<title>Dream Events \| Event Planner in Sri Lanka<\/title>/);
-  assert.match(homepage, /<h1>Dream<br \/>Events <span class="hero-heading-descriptor">Event planners in Sri Lanka<\/span><\/h1>/);
+  assert.match(homepage, /<p class="eyebrow"><span class="eyebrow-line"><\/span> Sri Lanka<\/p>/);
+  assert.match(homepage, /<h1>Make your<br \/>moment mean <em>more\.<\/em><\/h1>/);
+  assert.doesNotMatch(homepage, /<p class="eyebrow"><span class="eyebrow-line"><\/span>[^<]*Southern Province/);
   assert.doesNotMatch(homepage, /class="hero-tagline"/);
   assert.match(homepage, /From Matara,[\s\S]*more than 3,000 guests/);
   assert.match(homepage, /<h2 class="reveal">Concert and festival production in Sri Lanka<\/h2>/);

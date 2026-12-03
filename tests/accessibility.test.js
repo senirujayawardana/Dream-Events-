@@ -96,6 +96,17 @@ test("scroll reveals keep content visible unless their observer is initialized",
   assert.match(script, /if \(!reducedMotionQuery\.matches\) document\.documentElement\.classList\.add\("reveal-ready"\)/);
 });
 
+test("butterflies keep flying when reduced motion is enabled", () => {
+  const html = readFrontend("index.html");
+  const css = readFrontend("styles.css");
+  const script = readFrontend("script.js");
+
+  assert.doesNotMatch(html, /butterfly-motion-toggle|Butterfly movement: off/);
+  assert.doesNotMatch(script, /butterflyMotionToggle|butterflyMotionEnabled|butterfly-motion-enabled/);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.butterfly-flight-one \{[^}]*animation-duration: 10s !important;[^}]*animation-iteration-count: infinite !important;/);
+  assert.match(css, /\.packages-butterfly-one \{[^}]*animation-duration: 11s !important;[^}]*animation-iteration-count: infinite !important;/);
+});
+
 test("event calendar uses a labeled group of native buttons with selected state", () => {
   const html = readFrontend("index.html");
   const script = readFrontend("script.js");

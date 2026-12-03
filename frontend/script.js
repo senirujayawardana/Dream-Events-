@@ -49,7 +49,7 @@ let butterflyWindX = 0;
 let butterflyWindY = 0;
 let previousScrollY = window.scrollY;
 const updateButterflyResponses = () => {
-  if (!interactiveButterflies.length || reducedMotionQuery.matches || butterflyResponsePending) return;
+  if (!interactiveButterflies.length || butterflyResponsePending) return;
   butterflyResponsePending = true;
   requestAnimationFrame(() => {
     interactiveButterflies.forEach((butterfly, index) => {

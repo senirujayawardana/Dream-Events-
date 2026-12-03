@@ -59,8 +59,8 @@ button { font: inherit; }
 .eyebrow-line { display: inline-block; height: 1px; width: 28px; background: var(--teal); }
 h1, h2, h3, p { margin-top: 0; }
 h1, h2 { font-family: var(--serif); font-weight: 500; letter-spacing: -2px; }
-.hero h1 { font-size: clamp(58px, 7vw, 101px); line-height: .99; margin: 34px 0 23px -5px; }
-.hero-heading-descriptor { display: block; margin-top: 12px; color: var(--teal-dark); font: 700 clamp(14px, 1.3vw, 18px)/1.4 var(--sans); letter-spacing: .5px; }
+.hero h1 { font-size: clamp(58px, 7vw, 101px); line-height: .99; margin: 0 0 23px -5px; }
+.hero .eyebrow-line { background: var(--ink); }
 .hero-seo-intro { max-width: 1030px; margin: 0 auto; padding: 28px 7.1%; color: var(--muted); font-size: 14px; line-height: 1.8; text-align: center; }
 h1 em, h2 em { color: var(--teal); font-weight: 500; }
 .hero-description { color: var(--muted); font-size: 15px; line-height: 1.8; max-width: 355px; }
@@ -613,7 +613,7 @@ button.calendar-day:hover, button.calendar-day.is-selected { background: #e9f4f6
 @media (min-width: 901px) and (max-height: 800px) {
   .hero { height: min(760px, calc(100vh - 84px)); height: min(760px, calc(100svh - 84px)); min-height: 0; }
   .hero-copy { padding: 18px 0 34px; }
-  .hero h1 { margin: 24px 0 18px -5px; font-size: clamp(52px, 4.7vw, 68px); }
+  .hero h1 { margin: 0 0 18px -5px; font-size: clamp(52px, 4.7vw, 68px); }
   .hero-actions { margin-top: 24px; }
   .hero-visual { height: min(84%, 510px); min-height: 0; }
 }
@@ -650,7 +650,7 @@ button.calendar-day:hover, button.calendar-day.is-selected { background: #e9f4f6
 @media (max-width: 900px) {
   .site-header { padding: 0 5%; }
   .hero { padding: 0 5%; grid-template-columns: .92fr 1.08fr; min-height: 600px; }
-  .hero h1 { font-size: clamp(56px, 8vw, 74px); }
+  .hero h1 { margin-top: 0; font-size: clamp(56px, 8vw, 74px); }
   .hero-visual { min-height: 455px; height: 78%; }
   .section-wrap { padding-left: 7%; padding-right: 7%; }
   .intro, .services-heading { grid-template-columns: .55fr 2fr; gap: 5%; }
@@ -706,7 +706,7 @@ button.calendar-day:hover, button.calendar-day.is-selected { background: #e9f4f6
   .primary-nav > .nav-cta { border: 0; padding-top: 16px; }
   .hero { display: flex; flex-direction: column; align-items: stretch; height: auto; min-height: 0; padding: 45px 6% 52px; }
   .hero-copy { padding: 7px 0 30px; }
-  .hero h1 { font-size: clamp(56px, 15vw, 80px); margin-top: 28px; }
+  .hero h1 { font-size: clamp(56px, 15vw, 80px); margin-top: 0; }
   .hero-seo-intro { padding: 24px 7% 26px; font-size: 13px; }
   .hero-description { max-width: 310px; }
   .hero-actions { gap: 16px; }
@@ -906,4 +906,16 @@ button.calendar-day:hover, button.calendar-day.is-selected { background: #e9f4f6
     transition-delay: 0ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .butterfly-flight-one { animation-duration: 10s !important; animation-delay: 0s !important; animation-iteration-count: infinite !important; }
+  .butterfly-flight-two { animation-duration: 11.5s !important; animation-delay: -3s !important; animation-iteration-count: infinite !important; }
+  .butterfly-flight-three { animation-duration: 9.5s !important; animation-delay: -6s !important; animation-iteration-count: infinite !important; }
+  .butterfly-flight-seven { animation-duration: 10.5s !important; animation-delay: -2s !important; animation-iteration-count: infinite !important; }
+  .butterfly-art { animation-duration: 1.55s !important; animation-iteration-count: infinite !important; }
+  .packages-butterfly-one { animation-duration: 11s !important; animation-delay: 0s !important; animation-iteration-count: infinite !important; }
+  .packages-butterfly-two { animation-duration: 13s !important; animation-delay: -4s !important; animation-iteration-count: infinite !important; }
+  .packages-butterfly-three { animation-duration: 12s !important; animation-delay: -7s !important; animation-iteration-count: infinite !important; }
+  .packages-butterfly-four { animation-duration: 14s !important; animation-delay: -2s !important; animation-iteration-count: infinite !important; }
 }
