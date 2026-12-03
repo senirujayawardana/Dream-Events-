@@ -110,6 +110,18 @@ test("butterflies keep flying when reduced motion is enabled", () => {
   assert.match(css, /\.packages-butterfly-one \{[^}]*animation: package-butterfly-one 11s ease-in-out infinite;/);
 });
 
+test("butterfly wings receive randomized flap timing on all pages", () => {
+  const script = readFrontend("script.js");
+  const artwork = readFrontend("assets/butterfly.svg");
+
+  assert.match(script, /\.butterfly-flight img, \.packages-butterfly img/);
+  assert.match(script, /Math\.random\(\) \* duration/);
+  assert.match(script, /animation\.setAttribute\("dur"/);
+  assert.match(script, /animation\.setAttribute\("begin"/);
+  assert.match(artwork, /class="wing-left"/);
+  assert.match(artwork, /class="wing-right"/);
+});
+
 test("event calendar uses a labeled group of native buttons with selected state", () => {
   const html = readFrontend("index.html");
   const script = readFrontend("script.js");

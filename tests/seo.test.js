@@ -110,6 +110,16 @@ test("homepage SEO copy and service links match the requested search topics", ()
   assert.match(homepage, /id="past-events"/);
 });
 
+test("Our work navigation opens the Mihiraviye feature from every public page", () => {
+  const homepage = readFrontend("index.html");
+  assert.match(homepage, /<a href="#work">Our work<\/a>/);
+  assert.match(homepage, /<section class="featured" id="work">/);
+
+  ["packages.html", "reservation.html", "sponsorship.html", "story.html"].forEach((file) => {
+    assert.match(readFrontend(file), /<a href="\/#work">Our work<\/a>/, `${file} should link to the Mihiraviye feature`);
+  });
+});
+
 test("static images have dimensions, WebP sources, and async lazy decoding", () => {
   const pages = fs.readdirSync(path.join(root, "frontend")).filter((file) => file.endsWith(".html"));
 
@@ -178,12 +188,15 @@ test("homepage FAQs use the requested questions without exposing TODO placeholde
   assert.doesNotMatch(faq, /TODO:/);
 });
 
-test("empty event and testimonial results hide their sections without crawler-only text", () => {
+test("empty events keep their section linkable and show an empty state", () => {
   const homepage = readFrontend("index.html");
   const script = readFrontend("script.js");
 
   assert.doesNotMatch(homepage, /Loading upcoming events|Loading client stories/);
-  assert.match(script, /if \(!upcomingEvents\.length\) \{\s*eventSection\.hidden = true;/);
+  assert.match(homepage, /id="upcoming-events"/);
+  assert.match(homepage, /id="calendar-status"[^>]*hidden/);
+  assert.match(script, /if \(!upcomingEvents\.length\) \{\s*eventStatus\.textContent = "No upcoming events have been announced yet\. Please check back soon\.";\s*eventStatus\.hidden = false;/);
+  assert.doesNotMatch(script, /eventSection\.hidden\s*=/);
   assert.match(script, /if \(!result\.length\) \{\s*testimonialSection\.hidden = true;/);
 });
 

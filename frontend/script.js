@@ -40,6 +40,44 @@ const activeSectionLinks = [...document.querySelectorAll(
   .map((link) => ({ link, section: document.getElementById(link.hash.slice(1)) }))
   .filter(({ section }) => section);
 const interactiveButterflies = [...document.querySelectorAll(".butterfly-flight, .packages-butterfly")];
+const butterflyImages = document.querySelectorAll(".butterfly-flight img, .packages-butterfly img");
+if (butterflyImages.length) {
+  const randomizeButterflyFlapping = async () => {
+    const response = await fetch(butterflyImages[0].src);
+    if (!response.ok) throw new Error(`Butterfly artwork request failed with HTTP ${response.status}.`);
+    const artwork = await response.text();
+    const parsedArtwork = new DOMParser().parseFromString(artwork, "image/svg+xml");
+    if (parsedArtwork.querySelector("parsererror") || parsedArtwork.documentElement.localName !== "svg") {
+      throw new Error("Butterfly artwork could not be parsed as SVG.");
+    }
+
+    [...butterflyImages].forEach((image, index) => {
+      const svg = document.importNode(parsedArtwork.documentElement, true);
+      const ids = new Map(
+        [...svg.querySelectorAll("[id]")].map((element) => [element.id, `butterfly-${index}-${element.id}`]),
+      );
+      [svg, ...svg.querySelectorAll("*")].forEach((element) => {
+        if (element.id) element.id = ids.get(element.id);
+        [...element.attributes].forEach((attribute) => {
+          attribute.value = attribute.value.replace(/url\(#([^)]+)\)/g, (reference, id) => `url(#${ids.get(id) || id})`);
+        });
+      });
+
+      const duration = 0.48 + Math.random() * 0.26;
+      const phase = Math.random() * duration;
+      svg.querySelectorAll("animateTransform").forEach((animation, wingIndex) => {
+        animation.setAttribute("dur", `${duration.toFixed(3)}s`);
+        animation.setAttribute("begin", `${(phase + wingIndex * 0.025).toFixed(3)}s`);
+      });
+      svg.setAttribute("class", "butterfly-art");
+      svg.setAttribute("aria-hidden", "true");
+      image.replaceWith(svg);
+    });
+  };
+  randomizeButterflyFlapping().catch((error) => {
+    console.error("Butterfly wing animations could not be randomized.", error);
+  });
+}
 let butterflyPointer = null;
 let butterflyResponsePending = false;
 let butterflyTouchResetTimer;
@@ -507,7 +545,6 @@ portfolioFilters.forEach((filter) => {
 
 const eventCalendar = document.querySelector("#event-calendar");
 if (eventCalendar) {
-  const eventSection = document.querySelector("#upcoming-events");
   const calendarDisclosure = document.querySelector("#event-calendar-disclosure");
   const monthLabel = document.querySelector("#calendar-month");
   const eventStatus = document.querySelector("#calendar-status");
@@ -642,6 +679,7 @@ if (eventCalendar) {
     renderCalendar();
   });
   eventList.hidden = true;
+  calendarDisclosure.hidden = true;
   renderCalendar();
   calendarDisclosure.addEventListener("toggle", () => {
     selectedDate = null;
@@ -660,10 +698,11 @@ if (eventCalendar) {
       if (!Array.isArray(result)) throw new Error("The event calendar returned an unexpected response.");
       upcomingEvents = result.filter((item) => /^\d{4}-\d{2}-\d{2}$/.test(item.event_date) && item.event_date >= todayKey);
       if (!upcomingEvents.length) {
-        eventSection.hidden = true;
+        eventStatus.textContent = "No upcoming events have been announced yet. Please check back soon.";
+        eventStatus.hidden = false;
         return;
       }
-      eventSection.hidden = false;
+      calendarDisclosure.hidden = false;
       eventStatus.hidden = true;
       eventList.hidden = false;
       renderCalendar();
@@ -671,6 +710,7 @@ if (eventCalendar) {
     .catch((error) => {
       eventStatus.textContent = error instanceof Error ? error.message : "Upcoming events are temporarily unavailable.";
       eventStatus.classList.add("is-error");
+      eventStatus.hidden = false;
     });
 }
 
