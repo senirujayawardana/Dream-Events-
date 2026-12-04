@@ -199,6 +199,16 @@ test("upcoming events section and links appear only when events are available", 
   assert.match(script, /if \(!result\.length\) \{\s*testimonialSection\.hidden = true;/);
 });
 
+test("published partner logos remain visible independently of client stories", () => {
+  const homepage = readFrontend("index.html");
+  const script = readFrontend("script.js");
+
+  assert.match(homepage, /<section class="client-partners section-wrap" id="partners"[^>]*hidden>[\s\S]*<h2 class="section-kicker" id="partners-heading">Our partners<\/h2>[\s\S]*<div class="client-logo-row" id="client-logos"/);
+  assert.match(script, /const partnerSection = document\.querySelector\("#partners"\);/);
+  assert.match(script, /clientLogos\.hidden = false;\s*partnerSection\.hidden = false;/);
+  assert.match(script, /Partner logos are temporarily unavailable\.[\s\S]*clientLogos\.hidden = false;\s*partnerSection\.hidden = false;/);
+});
+
 test("sitemap lists indexable pages and robots excludes the admin page", () => {
   const sitemap = readFrontend("sitemap.xml");
   const robots = readFrontend("robots.txt");

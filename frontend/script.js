@@ -712,6 +712,7 @@ const testimonialList = document.querySelector("#testimonial-list");
 if (testimonialList) {
   const testimonialSection = document.querySelector("#testimonials");
   const testimonialStatus = document.querySelector("#testimonial-status");
+  const partnerSection = document.querySelector("#partners");
   const clientLogos = document.querySelector("#client-logos");
   fetch("/api/content?type=testimonials")
     .then(async (response) => {
@@ -760,6 +761,7 @@ if (testimonialList) {
         return;
       }
       clientLogos.hidden = false;
+      partnerSection.hidden = false;
       result.forEach((partner) => {
         const wrapper = partner.website_url ? document.createElement("a") : document.createElement("span");
         if (partner.website_url) {
@@ -789,5 +791,6 @@ if (testimonialList) {
       empty.textContent = "Partner logos are temporarily unavailable.";
       clientLogos.replaceChildren(empty);
       clientLogos.hidden = false;
+      partnerSection.hidden = false;
     });
 }
