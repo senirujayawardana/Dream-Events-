@@ -168,6 +168,12 @@ const renderInquiry = (record) => {
   update.dataset.status = status.value;
   status.addEventListener("change", () => { update.dataset.status = status.value; });
   actions.append(update);
+  const remove = renderText("button", "Delete", "admin-delete-button");
+  remove.type = "button";
+  remove.dataset.deleteRecord = "inquiries";
+  remove.dataset.recordId = record.id;
+  remove.setAttribute("aria-label", `Delete inquiry from ${record.name || "customer"}`);
+  actions.append(remove);
   card.append(actions);
   return card;
 };
@@ -272,6 +278,43 @@ const resetRecordForm = (resource) => {
   submit.textContent = resource === "events" ? "Save event" : resource === "testimonials" ? "Save testimonial" : "Save partner";
 };
 
+const imageUploadFields = { events: "image_url", sponsors: "logo_url" };
+
+const uploadAdminImage = async (file, resource, feedback) => {
+  if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+    throw new Error("Choose a PNG, JPEG, or WebP image.");
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    throw new Error("Choose an image that is 2 MB or smaller.");
+  }
+
+  setFeedback(feedback, resource === "events" ? "Uploading event image…" : "Uploading partner logo…");
+  const response = await fetch(`/api/admin-upload?resource=${resource}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": file.type,
+    },
+    body: file,
+  });
+  let result;
+  try {
+    result = await response.json();
+  } catch {
+    result = null;
+  }
+  if (!response.ok) {
+    throw new Error(typeof result?.error === "string"
+      ? result.error
+      : `The image upload failed (HTTP ${response.status}).`);
+  }
+  const imageUrl = result?.[imageUploadFields[resource]];
+  if (typeof imageUrl !== "string") {
+    throw new Error("The upload service returned an unexpected response.");
+  }
+  return imageUrl;
+};
+
 document.querySelectorAll("[data-new-record]").forEach((button) => {
   button.addEventListener("click", () => {
     const form = document.querySelector(`[data-record-form="${button.dataset.newRecord}"]`);
@@ -294,11 +337,21 @@ document.querySelectorAll("[data-record-form]").forEach((form) => {
     const submit = form.querySelector('button[type="submit"]');
     const data = Object.fromEntries(new FormData(form));
     data.is_published = form.elements.is_published.checked;
+    const imageFile = imageUploadFields[resource] ? form.elements.image_file.files[0] : null;
+    delete data.image_file;
     const id = data.id;
     delete data.id;
     submit.disabled = true;
     setFeedback(feedback, "Saving…");
     try {
+      if (imageFile) {
+        data[imageUploadFields[resource]] = await uploadAdminImage(imageFile, resource, feedback);
+      }
+      if (resource === "sponsors" && !data.logo_url?.trim()) {
+        throw new Error("Enter an HTTPS logo URL or choose an image to upload.");
+      }
+
+      setFeedback(feedback, "Saving…");
       await apiRequest(`/api/admin?resource=${resource}`, {
         method: id ? "PATCH" : "POST",
         body: JSON.stringify(id ? { ...data, id } : data),
@@ -339,7 +392,10 @@ document.addEventListener("click", async (event) => {
   const remove = event.target.closest("[data-delete-record]");
   if (remove) {
     const resource = remove.dataset.deleteRecord;
-    if (!window.confirm("Delete this record? This cannot be undone.")) return;
+    const confirmationMessage = resource === "inquiries"
+      ? "Delete this inquiry? This cannot be undone."
+      : "Delete this record? This cannot be undone.";
+    if (!window.confirm(confirmationMessage)) return;
     remove.disabled = true;
     try {
       await apiRequest(`/api/admin?resource=${resource}`, {

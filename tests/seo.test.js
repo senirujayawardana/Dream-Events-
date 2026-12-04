@@ -188,15 +188,14 @@ test("homepage FAQs use the requested questions without exposing TODO placeholde
   assert.doesNotMatch(faq, /TODO:/);
 });
 
-test("empty events keep their section linkable and show an empty state", () => {
+test("upcoming events section and links appear only when events are available", () => {
   const homepage = readFrontend("index.html");
   const script = readFrontend("script.js");
 
   assert.doesNotMatch(homepage, /Loading upcoming events|Loading client stories/);
-  assert.match(homepage, /id="upcoming-events"/);
-  assert.match(homepage, /id="calendar-status"[^>]*hidden/);
-  assert.match(script, /if \(!upcomingEvents\.length\) \{\s*eventStatus\.textContent = "No upcoming events have been announced yet\. Please check back soon\.";\s*eventStatus\.hidden = false;/);
-  assert.doesNotMatch(script, /eventSection\.hidden\s*=/);
+  assert.match(homepage, /id="upcoming-events"[^>]*\shidden/);
+  assert.equal((homepage.match(/href="#upcoming-events" hidden/g) || []).length, 2);
+  assert.match(script, /if \(!upcomingEvents\.length\) return;\s*eventSection\.hidden = false;\s*eventSectionLinks\.forEach\(\(link\) => \{ link\.hidden = false; \}\);/);
   assert.match(script, /if \(!result\.length\) \{\s*testimonialSection\.hidden = true;/);
 });
 

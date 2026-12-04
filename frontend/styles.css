@@ -600,6 +600,8 @@ button.calendar-day:hover, button.calendar-day.is-selected { background: #e9f4f6
 .admin-record-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .admin-record-actions button, .admin-record-actions select { min-height: 38px; padding: 8px 10px; border: 1px solid var(--line); background: white; color: var(--ink); font: 600 12px var(--sans); cursor: pointer; }
 .admin-record-actions button:hover { border-color: var(--teal); color: var(--teal-dark); }
+.admin-record-actions .admin-delete-button { border-color: rgba(163,59,50,.35); color: #a33b32; }
+.admin-record-actions .admin-delete-button:hover { border-color: #a33b32; background: #fff8f6; color: #8f2d25; }
 .admin-record-status { color: var(--teal-dark); font-size: 12px; font-weight: 700; }
 .admin-inquiry-card { align-items: flex-start; }
 .admin-load-older { margin-top: 16px; }

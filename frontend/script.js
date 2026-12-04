@@ -545,9 +545,10 @@ portfolioFilters.forEach((filter) => {
 
 const eventCalendar = document.querySelector("#event-calendar");
 if (eventCalendar) {
+  const eventSection = document.querySelector("#upcoming-events");
+  const eventSectionLinks = document.querySelectorAll('a[href="#upcoming-events"]');
   const calendarDisclosure = document.querySelector("#event-calendar-disclosure");
   const monthLabel = document.querySelector("#calendar-month");
-  const eventStatus = document.querySelector("#calendar-status");
   const eventList = document.querySelector("#event-list");
   const previousMonth = document.querySelector("#calendar-previous");
   const nextMonth = document.querySelector("#calendar-next");
@@ -574,11 +575,10 @@ if (eventCalendar) {
     });
     eventList.replaceChildren();
     if (!visibleEvents.length) {
+      if (!upcomingEvents.length) return;
       const empty = document.createElement("p");
       empty.className = "event-empty";
-      empty.textContent = upcomingEvents.length
-        ? selectedDate ? "No event is scheduled for this date." : "No published events this month."
-        : "No upcoming events have been announced yet. Please check back soon.";
+      empty.textContent = selectedDate ? "No event is scheduled for this date." : "No published events this month.";
       eventList.append(empty);
       return;
     }
@@ -680,7 +680,6 @@ if (eventCalendar) {
   });
   eventList.hidden = true;
   calendarDisclosure.hidden = true;
-  renderCalendar();
   calendarDisclosure.addEventListener("toggle", () => {
     selectedDate = null;
     renderCalendar();
@@ -697,20 +696,15 @@ if (eventCalendar) {
       if (!response.ok) throw new Error(result?.error || "Upcoming events are temporarily unavailable.");
       if (!Array.isArray(result)) throw new Error("The event calendar returned an unexpected response.");
       upcomingEvents = result.filter((item) => /^\d{4}-\d{2}-\d{2}$/.test(item.event_date) && item.event_date >= todayKey);
-      if (!upcomingEvents.length) {
-        eventStatus.textContent = "No upcoming events have been announced yet. Please check back soon.";
-        eventStatus.hidden = false;
-        return;
-      }
+      if (!upcomingEvents.length) return;
+      eventSection.hidden = false;
+      eventSectionLinks.forEach((link) => { link.hidden = false; });
       calendarDisclosure.hidden = false;
-      eventStatus.hidden = true;
       eventList.hidden = false;
       renderCalendar();
     })
     .catch((error) => {
-      eventStatus.textContent = error instanceof Error ? error.message : "Upcoming events are temporarily unavailable.";
-      eventStatus.classList.add("is-error");
-      eventStatus.hidden = false;
+      console.error("Upcoming events could not be loaded.", error);
     });
 }
 

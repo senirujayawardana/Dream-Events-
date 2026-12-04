@@ -109,8 +109,8 @@ module.exports = async (request, response) => {
     respond(response, 405, { error: "Method not allowed." });
     return;
   }
-  if (resourceName === "inquiries" && !["GET", "PATCH"].includes(method)) {
-    respond(response, 405, { error: "Inquiry records can only be viewed or updated." });
+  if (resourceName === "inquiries" && !["GET", "PATCH", "DELETE"].includes(method)) {
+    respond(response, 405, { error: "Inquiry records can only be viewed, updated, or deleted." });
     return;
   }
 

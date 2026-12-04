@@ -73,6 +73,8 @@
             <label class="reservation-field admin-form-wide"><span>Description</span><textarea name="description" rows="3" maxlength="1200" required></textarea></label>
             <label class="reservation-field"><span>Ticket or details link (optional, HTTPS)</span><input type="url" name="ticket_url" placeholder="https://" /></label>
             <label class="reservation-field"><span>Event image link (optional, HTTPS)</span><input type="url" name="image_url" placeholder="https://" /></label>
+            <label class="reservation-field admin-form-wide"><span>Or upload an event image</span><input type="file" name="image_file" accept="image/png,image/jpeg,image/webp" /></label>
+            <p class="reservation-privacy admin-form-wide">PNG, JPEG, or WebP only; maximum file size 2 MB.</p>
             <label class="admin-publish-control"><input type="checkbox" name="is_published" /> Publish on the website</label>
             <p class="admin-feedback admin-form-wide" role="status" aria-live="polite" hidden></p>
             <div class="admin-form-actions admin-form-wide">
@@ -109,14 +111,16 @@
 
         <section class="admin-panel" id="panel-sponsors" role="tabpanel" aria-labelledby="tab-sponsors" data-admin-panel="sponsors" hidden>
           <div class="admin-panel-heading">
-            <div><h2>Partner logos</h2><p>Use an HTTPS logo URL and publish only approved partner marks.</p></div>
+            <div><h2>Partner logos</h2><p>Use an HTTPS logo URL or upload an approved partner image.</p></div>
             <button type="button" class="button button-outline" data-new-record="sponsors">Add partner</button>
           </div>
           <form class="admin-record-form" data-record-form="sponsors" hidden>
             <input type="hidden" name="id" />
             <label class="reservation-field"><span>Partner name</span><input name="name" maxlength="120" required /></label>
             <label class="reservation-field"><span>Website (optional, HTTPS)</span><input type="url" name="website_url" placeholder="https://" /></label>
-            <label class="reservation-field admin-form-wide"><span>Logo image URL (HTTPS)</span><input type="url" name="logo_url" placeholder="https://" required /></label>
+            <label class="reservation-field admin-form-wide"><span>Logo image URL (HTTPS)</span><input type="url" name="logo_url" placeholder="https://" /></label>
+            <label class="reservation-field admin-form-wide"><span>Or upload a partner logo</span><input type="file" name="image_file" accept="image/png,image/jpeg,image/webp" /></label>
+            <p class="reservation-privacy admin-form-wide">PNG, JPEG, or WebP only; maximum file size 2 MB.</p>
             <label class="admin-publish-control"><input type="checkbox" name="is_published" /> Publish on the website</label>
             <p class="admin-feedback admin-form-wide" role="status" aria-live="polite" hidden></p>
             <div class="admin-form-actions admin-form-wide">

@@ -6,6 +6,7 @@ const inquiryHandler = require("../api/inquiry");
 const adminHandler = require("../api/admin");
 const adminAuthHandler = require("../api/admin-auth");
 const adminLogoutHandler = require("../api/admin-logout");
+const adminUploadHandler = require("../api/admin-upload");
 const securityConfigHandler = require("../api/security-config");
 
 const withEnvironment = async (values, callback) => {
@@ -31,13 +32,14 @@ const invoke = async (
   method = "POST",
   url = "/",
   authorization = "Bearer invalid-token",
+  contentType = "application/json",
 ) => {
   const request = {
     method,
     url,
     headers: {
       accept,
-      "content-type": "application/json",
+      "content-type": contentType,
       authorization,
       host: "dream-events.example",
     },
@@ -722,6 +724,246 @@ test("the admin API requires a confirmed email and the configured user ID", asyn
       assert.equal(result.statusCode, 401);
       assert.equal(calls, 1, "an unauthorized user must not trigger a private data request");
     }
+  });
+});
+
+test("the authenticated admin can delete an inquiry", async (t) => {
+  await withEnvironment({
+    ...configuredEnvironment,
+    SUPABASE_ANON_KEY: "test-anon-key",
+    ADMIN_EMAIL: "admin@example.com",
+  }, async () => {
+    const calls = [];
+    const originalFetch = global.fetch;
+    t.after(() => { global.fetch = originalFetch; });
+    global.fetch = async (url, options = {}) => {
+      if (url === "https://supabase.example/auth/v1/user") {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            id: "admin-user-id",
+            email: "admin@example.com",
+            email_confirmed_at: "2026-01-01T00:00:00Z",
+          }),
+        };
+      }
+      calls.push({ url, options });
+      return { ok: true, status: 204, text: async () => "" };
+    };
+
+    const inquiryId = "123e4567-e89b-12d3-a456-426614174000";
+    const result = await invoke(
+      adminHandler,
+      { id: inquiryId },
+      "application/json",
+      "DELETE",
+      "/api/admin?resource=inquiries",
+    );
+
+    assert.equal(result.statusCode, 200);
+    assert.deepEqual(result.body, { status: "deleted" });
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].url, `https://supabase.example/rest/v1/inquiries?id=eq.${inquiryId}`);
+    assert.equal(calls[0].options.method, "DELETE");
+  });
+});
+
+test("the authenticated admin can upload PNG, JPEG, and WebP partner logos", async (t) => {
+  await withEnvironment({
+    ...configuredEnvironment,
+    ...configuredAdminEnvironment,
+  }, async () => {
+    const calls = [];
+    const originalFetch = global.fetch;
+    t.after(() => { global.fetch = originalFetch; });
+    global.fetch = async (url, options = {}) => {
+      if (url === "https://supabase.example/auth/v1/user") {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            id: "admin-user-id",
+            email: "admin@example.com",
+            email_confirmed_at: "2026-01-01T00:00:00Z",
+          }),
+        };
+      }
+      calls.push({ url, options });
+      return { ok: true, status: 200 };
+    };
+
+    const formats = [
+      { type: "image/png", extension: "png", file: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x01]) },
+      { type: "image/jpeg", extension: "jpg", file: Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x01]) },
+      { type: "image/webp", extension: "webp", file: Buffer.from("RIFF\x01\x00\x00\x00WEBPdata") },
+    ];
+
+    for (const format of formats) {
+      const result = await invoke(
+        adminUploadHandler,
+        format.file,
+        "application/json",
+        "POST",
+        "/api/admin-upload?resource=sponsors",
+        "Bearer valid-admin-token",
+        format.type,
+      );
+
+      assert.equal(result.statusCode, 201);
+      const publicUrl = new URL(result.body.logo_url);
+      assert.equal(publicUrl.origin, "https://supabase.example");
+      assert.match(publicUrl.pathname, /^\/storage\/v1\/object\/public\/partner-logos\/[0-9a-f-]+\.(png|jpg|webp)$/);
+      const storageRequest = calls.at(-1);
+      assert.match(storageRequest.url, /\/storage\/v1\/object\/partner-logos\/[0-9a-f-]+\.(png|jpg|webp)$/);
+      assert.ok(storageRequest.url.endsWith(`.${format.extension}`));
+      assert.equal(storageRequest.options.method, "POST");
+      assert.equal(storageRequest.options.headers.Authorization, "Bearer test-service-key");
+      assert.equal(storageRequest.options.headers["Content-Type"], format.type);
+      assert.deepEqual(storageRequest.options.body, format.file);
+    }
+
+    assert.equal(calls.length, formats.length);
+  });
+});
+
+test("the authenticated admin can upload an event image to its public bucket", async (t) => {
+  await withEnvironment({
+    ...configuredEnvironment,
+    ...configuredAdminEnvironment,
+  }, async () => {
+    const calls = [];
+    const originalFetch = global.fetch;
+    t.after(() => { global.fetch = originalFetch; });
+    global.fetch = async (url, options = {}) => {
+      if (url === "https://supabase.example/auth/v1/user") {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            id: "admin-user-id",
+            email: "admin@example.com",
+            email_confirmed_at: "2026-01-01T00:00:00Z",
+          }),
+        };
+      }
+      calls.push({ url, options });
+      return { ok: true, status: 200 };
+    };
+
+    const webp = Buffer.from("RIFF\x01\x00\x00\x00WEBPdata");
+    const result = await invoke(
+      adminUploadHandler,
+      webp,
+      "application/json",
+      "POST",
+      "/api/admin-upload?resource=events",
+      "Bearer valid-admin-token",
+      "image/webp",
+    );
+
+    assert.equal(result.statusCode, 201);
+    const publicUrl = new URL(result.body.image_url);
+    assert.equal(publicUrl.origin, "https://supabase.example");
+    assert.match(publicUrl.pathname, /^\/storage\/v1\/object\/public\/event-images\/[0-9a-f-]+\.webp$/);
+    assert.match(calls[0].url, /\/storage\/v1\/object\/event-images\/[0-9a-f-]+\.webp$/);
+    assert.deepEqual(calls[0].options.body, webp);
+  });
+});
+
+test("partner logo uploads reject unsupported, mismatched, and oversized image data", async (t) => {
+  await withEnvironment({
+    ...configuredEnvironment,
+    ...configuredAdminEnvironment,
+  }, async () => {
+    const originalFetch = global.fetch;
+    t.after(() => { global.fetch = originalFetch; });
+    global.fetch = async (url) => {
+      if (url === "https://supabase.example/auth/v1/user") {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            id: "admin-user-id",
+            email: "admin@example.com",
+            email_confirmed_at: "2026-01-01T00:00:00Z",
+          }),
+        };
+      }
+      throw new Error("Invalid logo data must not be sent to Storage.");
+    };
+
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    const unsupportedResource = await invoke(
+      adminUploadHandler,
+      png,
+      "application/json",
+      "POST",
+      "/api/admin-upload?resource=unknown",
+      "Bearer valid-admin-token",
+      "image/png",
+    );
+    const unsupported = await invoke(
+      adminUploadHandler,
+      png,
+      "application/json",
+      "POST",
+      "/api/admin-upload?resource=sponsors",
+      "Bearer valid-admin-token",
+      "image/svg+xml",
+    );
+    const mismatched = await invoke(
+      adminUploadHandler,
+      png,
+      "application/json",
+      "POST",
+      "/api/admin-upload?resource=sponsors",
+      "Bearer valid-admin-token",
+      "image/jpeg",
+    );
+    const oversized = await invoke(
+      adminUploadHandler,
+      Buffer.alloc(2 * 1024 * 1024 + 1),
+      "application/json",
+      "POST",
+      "/api/admin-upload?resource=sponsors",
+      "Bearer valid-admin-token",
+      "image/png",
+    );
+
+    assert.equal(unsupportedResource.statusCode, 400);
+    assert.equal(unsupported.statusCode, 400);
+    assert.equal(mismatched.statusCode, 400);
+    assert.equal(oversized.statusCode, 413);
+  });
+});
+
+test("partner logo uploads require a valid admin session", async (t) => {
+  await withEnvironment({
+    ...configuredEnvironment,
+    ...configuredAdminEnvironment,
+  }, async () => {
+    let storageRequests = 0;
+    const originalFetch = global.fetch;
+    t.after(() => { global.fetch = originalFetch; });
+    global.fetch = async (url) => {
+      if (url === "https://supabase.example/auth/v1/user") return { ok: false, status: 401 };
+      storageRequests += 1;
+      throw new Error("Unauthorized requests must not reach Storage.");
+    };
+
+    const result = await invoke(
+      adminUploadHandler,
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      "application/json",
+      "POST",
+      "/api/admin-upload?resource=sponsors",
+      "Bearer invalid-token",
+      "image/png",
+    );
+
+    assert.equal(result.statusCode, 401);
+    assert.equal(storageRequests, 0);
   });
 });
 

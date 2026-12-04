@@ -7,6 +7,7 @@ const apiHandlers = {
   "/api/admin": require("../api/admin"),
   "/api/admin-auth": require("../api/admin-auth"),
   "/api/admin-logout": require("../api/admin-logout"),
+  "/api/admin-upload": require("../api/admin-upload"),
   "/api/content": require("../api/content"),
   "/api/inquiry": require("../api/inquiry"),
   "/api/reservation": reservationHandler,
@@ -51,13 +52,23 @@ const server = http.createServer((request, response) => {
 
   if (apiHandlers[pathname]) {
     const handler = apiHandlers[pathname];
-    let body = "";
+    const isImageUpload = pathname === "/api/admin-upload";
+    const bodyLimit = isImageUpload ? 2 * 1024 * 1024 : 10_000;
+    let body = isImageUpload ? [] : "";
+    let bodySize = 0;
     let bodyTooLarge = false;
     if (["POST", "PATCH", "PUT", "DELETE"].includes(request.method)) {
       request.on("data", (chunk) => {
         if (bodyTooLarge) return;
-        body += chunk;
-        if (Buffer.byteLength(body) > 10_000) {
+        if (isImageUpload) {
+          const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+          bodySize += bytes.length;
+          body.push(bytes);
+        } else {
+          body += chunk;
+          bodySize = Buffer.byteLength(body);
+        }
+        if (bodySize > bodyLimit) {
           bodyTooLarge = true;
           sendText(response, 413, "Request is too large.");
           request.resume();
@@ -65,7 +76,7 @@ const server = http.createServer((request, response) => {
       });
       request.on("end", () => {
         if (bodyTooLarge) return;
-        request.body = body;
+        request.body = isImageUpload ? Buffer.concat(body, bodySize) : body;
         Promise.resolve().then(() => handler(request, response)).catch((error) => {
           console.error("Unable to process API request:", error);
           if (response.headersSent) {

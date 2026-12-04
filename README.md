@@ -19,6 +19,7 @@ Open `http://127.0.0.1:3000`. Public content and form submissions need the Supab
 3. In Authentication, create or invite the authorized admin account `admin@example.com`, confirm its email, and disable public sign-ups.
 4. Configure the Supabase redirect allow list to include `https://www.dreamevents.com.lk/admin`; if you use the local preview, also include `http://127.0.0.1:3000/admin`.
 5. Copy the project URL, anon key, and service-role key from the Supabase API settings.
+6. Create public Storage buckets named `partner-logos` and `event-images`, each with a 2 MB file-size limit and allowed MIME types `image/png`, `image/jpeg`, and `image/webp`. Public access is for displaying published site images; uploads are handled by the authenticated server endpoint.
 
 The service-role key is server-only. Never add it to frontend files or commit it to source control.
 
@@ -54,11 +55,12 @@ Create a Cloudflare Turnstile widget for the domains serving the site, then add 
 
 Visit `/admin` and request a one-time email sign-in link for the authorized admin email. The server accepts only the email in `ADMIN_EMAIL`, requires a confirmed Supabase Auth email, optionally matches `ADMIN_USER_ID`, and verifies each dashboard request against Supabase Auth. Signing out also revokes the Supabase session. The manager supports:
 
-- Publishing or editing upcoming event calendar entries.
+- Publishing or editing upcoming event calendar entries and uploading their images.
 - Publishing approved client testimonials and partner logos.
 - Viewing reservations, event inquiries, and sponsor leads; tracking each as new, contacted, or closed.
 
 New content remains unpublished until explicitly approved in the manager. Add events, approved testimonials, and partner logos there; the public site does not use invented sample content.
+Event images and partner logos can be entered as HTTPS URLs or uploaded as PNG, JPEG, or WebP images up to 2 MB.
 
 ## Forms and APIs
 
@@ -67,6 +69,7 @@ New content remains unpublished until explicitly approved in the manager. Add ev
 - `GET /api/content?type=events|testimonials|sponsors` returns published website content.
 - `POST /api/admin-auth` sends a Supabase magic link to the authorized admin.
 - `POST /api/admin-logout` revokes the current Supabase session.
+- `POST /api/admin-upload?resource=events|sponsors` uploads an event image or partner logo after validating the admin session, size, MIME type, and file signature.
 - `/api/admin?resource=events|testimonials|sponsors|inquiries` provides authenticated dashboard operations.
 - `/api/health` is the deployment health check.
 
