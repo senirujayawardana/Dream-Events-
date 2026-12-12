@@ -5,6 +5,90 @@ const toLocalDateKey = (date) => {
   return `${year}-${month}-${day}`;
 };
 
+const homeLoader = document.querySelector("#home-loader");
+if (homeLoader) {
+  const loadingButterfly = homeLoader.querySelector(".home-loader-butterfly");
+  const pageContent = [...document.body.children].filter((element) => element !== homeLoader);
+  const previousRootOverflow = document.documentElement.style.overflow;
+  const navigationEntry = performance.getEntriesByType("navigation")[0];
+  const loadingStartedAt = navigationEntry ? navigationEntry.startTime : performance.now();
+  const minimumLoadingDuration = 3000;
+  let handoffScheduled = false;
+
+  pageContent.forEach((element) => element.setAttribute("inert", ""));
+  document.documentElement.style.overflow = "hidden";
+
+  const removeLoader = (homeButterfly = null, originalButterflyStyles = null) => {
+    const finish = (event) => {
+      if (event.propertyName !== "opacity") return;
+      homeLoader.removeEventListener("transitionend", finish);
+      if (homeButterfly && originalButterflyStyles) {
+        homeButterfly.style.animationPlayState = originalButterflyStyles.animationPlayState;
+        homeButterfly.style.transition = originalButterflyStyles.transition;
+        homeButterfly.style.opacity = originalButterflyStyles.opacity;
+      }
+      pageContent.forEach((element) => element.removeAttribute("inert"));
+      document.documentElement.style.overflow = previousRootOverflow;
+      document.body.classList.remove("home-loader-active");
+      document.body.setAttribute("aria-busy", "false");
+      homeLoader.remove();
+    };
+
+    homeLoader.addEventListener("transitionend", finish);
+    homeLoader.classList.add("is-fading");
+  };
+
+  const beginHandoff = () => {
+    const homeButterfly = document.querySelector(".hero-visual .butterfly-flight-one");
+
+    if (!homeButterfly) {
+      console.error("The homepage butterfly could not be found for the loading transition.");
+      removeLoader();
+      return;
+    }
+
+    const originalButterflyStyles = {
+      animationPlayState: homeButterfly.style.animationPlayState,
+      transition: homeButterfly.style.transition,
+      opacity: homeButterfly.style.opacity,
+    };
+    homeButterfly.style.animationPlayState = "paused";
+    const targetBounds = homeButterfly.getBoundingClientRect();
+    const targetStyle = getComputedStyle(homeButterfly);
+    const targetTransform = new DOMMatrixReadOnly(targetStyle.transform);
+    const targetScale = Math.hypot(targetTransform.a, targetTransform.b);
+    const targetRotation = Math.atan2(targetTransform.b, targetTransform.a) * (180 / Math.PI);
+    const horizontalTravel = targetBounds.left + targetBounds.width / 2 - window.innerWidth / 2;
+    const verticalTravel = targetBounds.top + targetBounds.height / 2 - window.innerHeight / 2;
+    const targetWidthScale = Number.parseFloat(targetStyle.width) / Number.parseFloat(getComputedStyle(loadingButterfly).width);
+    const finalScale = targetWidthScale * targetScale;
+
+    homeButterfly.style.transition = "none";
+    homeButterfly.style.opacity = "0";
+    const revealHomepage = (event) => {
+      if (event.propertyName !== "transform") return;
+      loadingButterfly.removeEventListener("transitionend", revealHomepage);
+      homeButterfly.style.opacity = "1";
+      removeLoader(homeButterfly, originalButterflyStyles);
+    };
+    loadingButterfly.addEventListener("transitionend", revealHomepage);
+
+    requestAnimationFrame(() => {
+      loadingButterfly.style.transform = `translate(calc(-50% + ${horizontalTravel}px), calc(-50% + ${verticalTravel}px)) rotate(${targetRotation}deg) scale(${finalScale})`;
+    });
+  };
+
+  const scheduleHandoff = () => {
+    if (handoffScheduled) return;
+    handoffScheduled = true;
+    const remainingLoadingTime = Math.max(0, minimumLoadingDuration - (performance.now() - loadingStartedAt));
+    window.setTimeout(beginHandoff, remainingLoadingTime);
+  };
+
+  if (document.readyState === "complete") scheduleHandoff();
+  else window.addEventListener("load", scheduleHandoff, { once: true });
+}
+
 const menuToggle = document.querySelector(".menu-toggle");
 const primaryNav = document.querySelector(".primary-nav");
 
@@ -133,6 +217,7 @@ if (interactiveButterflies.length) {
   window.addEventListener(
     "pointermove",
     (event) => {
+      if (homeLoader && homeLoader.isConnected) return;
       if (event.pointerType === "mouse") {
         butterflyPointer = { x: event.clientX, y: event.clientY, radius: 250, strength: 22 };
       } else if (butterflyPointer) {
@@ -148,6 +233,7 @@ if (interactiveButterflies.length) {
   window.addEventListener(
     "pointerdown",
     (event) => {
+      if (homeLoader && homeLoader.isConnected) return;
       if (event.pointerType === "mouse") return;
       butterflyPointer = { x: event.clientX, y: event.clientY, radius: 290, strength: 46 };
       window.clearTimeout(butterflyTouchResetTimer);
@@ -159,6 +245,7 @@ if (interactiveButterflies.length) {
   window.addEventListener(
     "pointerup",
     (event) => {
+      if (homeLoader && homeLoader.isConnected) return;
       if (event.pointerType === "mouse") return;
       window.clearTimeout(butterflyTouchResetTimer);
       butterflyTouchResetTimer = window.setTimeout(clearButterflyPointer, 500);

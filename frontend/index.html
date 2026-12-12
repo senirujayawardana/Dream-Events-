@@ -71,7 +71,19 @@
       }
     </script>
   </head>
-  <body>
+  <body class="home-loader-active" aria-busy="true">
+    <div class="home-loader" id="home-loader" role="status" aria-label="Loading Dream Events">
+      <span class="sr-only">Loading Dream Events</span>
+      <img
+        class="home-loader-butterfly"
+        src="assets/butterfly.svg"
+        alt=""
+        aria-hidden="true"
+        width="120"
+        height="100"
+        fetchpriority="high"
+      />
+    </div>
     <a class="skip-link" href="#main-content">Skip to main content</a>
     <header class="site-header">
       <a class="brand" href="#home" aria-label="Dream Events home">

@@ -21,6 +21,30 @@ body {
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
 }
+body.home-loader-active { overflow: hidden; }
+.home-loader {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, rgba(215, 239, 242, .35), transparent 58%), #fff;
+  opacity: 1;
+  transition: opacity .65s ease-in-out;
+}
+.home-loader.is-fading { opacity: 0; pointer-events: none; }
+.home-loader-butterfly {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: clamp(42px, 6vw, 58px);
+  height: auto;
+  filter: drop-shadow(0 5px 8px rgba(37, 76, 112, .2));
+  transform: translate(-50%, -50%);
+  transition: transform 2.2s cubic-bezier(.45, 0, .55, 1);
+  will-change: transform;
+}
 .scroll-progress { position: fixed; z-index: 20; top: 0; left: 0; width: 100%; height: 3px; background: linear-gradient(90deg, #72d7e5, #318b8b, #254c70); transform: scaleX(0); transform-origin: left center; pointer-events: none; }
 img { display: block; width: 100%; }
 a { color: inherit; text-decoration: none; }

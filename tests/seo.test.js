@@ -199,6 +199,17 @@ test("upcoming events section and links appear only when events are available", 
   assert.match(script, /if \(!result\.length\) \{\s*testimonialSection\.hidden = true;/);
 });
 
+test("homepage loading screen hands its butterfly to the hero after a minimum display time", () => {
+  const homepage = readFrontend("index.html");
+  const script = readFrontend("script.js");
+
+  assert.match(homepage, /<body class="home-loader-active" aria-busy="true">/);
+  assert.match(homepage, /id="home-loader"[^>]*role="status"[\s\S]*class="home-loader-butterfly"/);
+  assert.match(script, /const minimumLoadingDuration = 3000;/);
+  assert.match(script, /if \(document\.readyState === "complete"\) scheduleHandoff\(\);\s*else window\.addEventListener\("load", scheduleHandoff, \{ once: true \}\);/);
+  assert.match(script, /const homeButterfly = document\.querySelector\("\.hero-visual \.butterfly-flight-one"\)/);
+});
+
 test("published partner logos remain visible independently of client stories", () => {
   const homepage = readFrontend("index.html");
   const script = readFrontend("script.js");
