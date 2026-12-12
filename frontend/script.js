@@ -5,10 +5,10 @@ const toLocalDateKey = (date) => {
   return `${year}-${month}-${day}`;
 };
 
-const homeLoader = document.querySelector("#home-loader");
-if (homeLoader) {
-  const loadingButterfly = homeLoader.querySelector(".home-loader-butterfly");
-  const pageContent = [...document.body.children].filter((element) => element !== homeLoader);
+const pageLoader = document.querySelector("#page-loader");
+if (pageLoader) {
+  const loadingButterfly = pageLoader.querySelector(".page-loader-butterfly");
+  const pageContent = [...document.body.children].filter((element) => element !== pageLoader);
   const previousRootOverflow = document.documentElement.style.overflow;
   const navigationEntry = performance.getEntriesByType("navigation")[0];
   const loadingStartedAt = navigationEntry ? navigationEntry.startTime : performance.now();
@@ -21,7 +21,7 @@ if (homeLoader) {
   const removeLoader = (homeButterfly = null, originalButterflyStyles = null) => {
     const finish = (event) => {
       if (event.propertyName !== "opacity") return;
-      homeLoader.removeEventListener("transitionend", finish);
+      pageLoader.removeEventListener("transitionend", finish);
       if (homeButterfly && originalButterflyStyles) {
         homeButterfly.style.animationPlayState = originalButterflyStyles.animationPlayState;
         homeButterfly.style.transition = originalButterflyStyles.transition;
@@ -29,32 +29,33 @@ if (homeLoader) {
       }
       pageContent.forEach((element) => element.removeAttribute("inert"));
       document.documentElement.style.overflow = previousRootOverflow;
-      document.body.classList.remove("home-loader-active");
+      document.body.classList.remove("page-loader-active");
       document.body.setAttribute("aria-busy", "false");
-      homeLoader.remove();
+      pageLoader.remove();
     };
 
-    homeLoader.addEventListener("transitionend", finish);
-    homeLoader.classList.add("is-fading");
+    pageLoader.addEventListener("transitionend", finish);
+    pageLoader.classList.add("is-fading");
   };
 
   const beginHandoff = () => {
-    const homeButterfly = document.querySelector(".hero-visual .butterfly-flight-one");
+    const targetButterfly = document.querySelector(
+      ".hero-visual .butterfly-flight-one, .story-hero-visual .butterfly-flight-one, .packages-hero .packages-butterfly-one, .investor-hero .packages-butterfly-one",
+    );
 
-    if (!homeButterfly) {
-      console.error("The homepage butterfly could not be found for the loading transition.");
+    if (!targetButterfly) {
       removeLoader();
       return;
     }
 
     const originalButterflyStyles = {
-      animationPlayState: homeButterfly.style.animationPlayState,
-      transition: homeButterfly.style.transition,
-      opacity: homeButterfly.style.opacity,
+      animationPlayState: targetButterfly.style.animationPlayState,
+      transition: targetButterfly.style.transition,
+      opacity: targetButterfly.style.opacity,
     };
-    homeButterfly.style.animationPlayState = "paused";
-    const targetBounds = homeButterfly.getBoundingClientRect();
-    const targetStyle = getComputedStyle(homeButterfly);
+    targetButterfly.style.animationPlayState = "paused";
+    const targetBounds = targetButterfly.getBoundingClientRect();
+    const targetStyle = getComputedStyle(targetButterfly);
     const targetTransform = new DOMMatrixReadOnly(targetStyle.transform);
     const targetScale = Math.hypot(targetTransform.a, targetTransform.b);
     const targetRotation = Math.atan2(targetTransform.b, targetTransform.a) * (180 / Math.PI);
@@ -63,15 +64,15 @@ if (homeLoader) {
     const targetWidthScale = Number.parseFloat(targetStyle.width) / Number.parseFloat(getComputedStyle(loadingButterfly).width);
     const finalScale = targetWidthScale * targetScale;
 
-    homeButterfly.style.transition = "none";
-    homeButterfly.style.opacity = "0";
-    const revealHomepage = (event) => {
+    targetButterfly.style.transition = "none";
+    targetButterfly.style.opacity = "0";
+    const revealPage = (event) => {
       if (event.propertyName !== "transform") return;
-      loadingButterfly.removeEventListener("transitionend", revealHomepage);
-      homeButterfly.style.opacity = "1";
-      removeLoader(homeButterfly, originalButterflyStyles);
+      loadingButterfly.removeEventListener("transitionend", revealPage);
+      targetButterfly.style.opacity = "1";
+      removeLoader(targetButterfly, originalButterflyStyles);
     };
-    loadingButterfly.addEventListener("transitionend", revealHomepage);
+    loadingButterfly.addEventListener("transitionend", revealPage);
 
     requestAnimationFrame(() => {
       loadingButterfly.style.transform = `translate(calc(-50% + ${horizontalTravel}px), calc(-50% + ${verticalTravel}px)) rotate(${targetRotation}deg) scale(${finalScale})`;
@@ -217,7 +218,7 @@ if (interactiveButterflies.length) {
   window.addEventListener(
     "pointermove",
     (event) => {
-      if (homeLoader && homeLoader.isConnected) return;
+      if (pageLoader && pageLoader.isConnected) return;
       if (event.pointerType === "mouse") {
         butterflyPointer = { x: event.clientX, y: event.clientY, radius: 250, strength: 22 };
       } else if (butterflyPointer) {
@@ -233,7 +234,7 @@ if (interactiveButterflies.length) {
   window.addEventListener(
     "pointerdown",
     (event) => {
-      if (homeLoader && homeLoader.isConnected) return;
+      if (pageLoader && pageLoader.isConnected) return;
       if (event.pointerType === "mouse") return;
       butterflyPointer = { x: event.clientX, y: event.clientY, radius: 290, strength: 46 };
       window.clearTimeout(butterflyTouchResetTimer);
@@ -245,7 +246,7 @@ if (interactiveButterflies.length) {
   window.addEventListener(
     "pointerup",
     (event) => {
-      if (homeLoader && homeLoader.isConnected) return;
+      if (pageLoader && pageLoader.isConnected) return;
       if (event.pointerType === "mouse") return;
       window.clearTimeout(butterflyTouchResetTimer);
       butterflyTouchResetTimer = window.setTimeout(clearButterflyPointer, 500);

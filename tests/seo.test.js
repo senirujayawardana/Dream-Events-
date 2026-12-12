@@ -199,15 +199,28 @@ test("upcoming events section and links appear only when events are available", 
   assert.match(script, /if \(!result\.length\) \{\s*testimonialSection\.hidden = true;/);
 });
 
-test("homepage loading screen hands its butterfly to the hero after a minimum display time", () => {
-  const homepage = readFrontend("index.html");
+test("public page loading screens show on navigation and hand off to available butterflies", () => {
+  const publicPages = [
+    "index.html",
+    "story.html",
+    "packages.html",
+    "sponsorship.html",
+    "reservation.html",
+    "reservation-success.html",
+    "privacy.html",
+    "booking-terms.html",
+  ];
   const script = readFrontend("script.js");
 
-  assert.match(homepage, /<body class="home-loader-active" aria-busy="true">/);
-  assert.match(homepage, /id="home-loader"[^>]*role="status"[\s\S]*class="home-loader-butterfly"/);
+  publicPages.forEach((file) => {
+    const html = readFrontend(file);
+    assert.match(html, /page-loader-active/);
+    assert.match(html, /id="page-loader"[^>]*role="status"[\s\S]*class="page-loader-butterfly"/);
+  });
+  assert.doesNotMatch(readFrontend("admin.html"), /id="page-loader"/);
   assert.match(script, /const minimumLoadingDuration = 3000;/);
   assert.match(script, /if \(document\.readyState === "complete"\) scheduleHandoff\(\);\s*else window\.addEventListener\("load", scheduleHandoff, \{ once: true \}\);/);
-  assert.match(script, /const homeButterfly = document\.querySelector\("\.hero-visual \.butterfly-flight-one"\)/);
+  assert.match(script, /const targetButterfly = document\.querySelector\([\s\S]*\.hero-visual \.butterfly-flight-one[\s\S]*\.packages-hero \.packages-butterfly-one/);
 });
 
 test("published partner logos remain visible independently of client stories", () => {

@@ -21,8 +21,8 @@ body {
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
 }
-body.home-loader-active { overflow: hidden; }
-.home-loader {
+body.page-loader-active { overflow: hidden; }
+.page-loader {
   position: fixed;
   z-index: 10000;
   inset: 0;
@@ -33,8 +33,8 @@ body.home-loader-active { overflow: hidden; }
   opacity: 1;
   transition: opacity .65s ease-in-out;
 }
-.home-loader.is-fading { opacity: 0; pointer-events: none; }
-.home-loader-butterfly {
+.page-loader.is-fading { opacity: 0; pointer-events: none; }
+.page-loader-butterfly {
   position: fixed;
   top: 50%;
   left: 50%;

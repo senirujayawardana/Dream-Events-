@@ -34,7 +34,11 @@
     <link rel="stylesheet" href="styles.css" />
     <script src="script.js" defer></script>
   </head>
-  <body class="story-page">
+  <body class="story-page page-loader-active" aria-busy="true">
+    <div class="page-loader" id="page-loader" role="status" aria-label="Loading Dream Events">
+      <span class="sr-only">Loading Dream Events</span>
+      <img class="page-loader-butterfly" src="assets/butterfly.svg" alt="" aria-hidden="true" width="120" height="100" fetchpriority="high" />
+    </div>
     <header class="site-header">
       <a class="brand" href="/#home" aria-label="Dream Events home">
         <img class="brand-logo" src="assets/dream-events-logo.png" alt="Dream Events" width="430" height="230" />
