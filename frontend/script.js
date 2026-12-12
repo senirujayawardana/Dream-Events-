@@ -12,7 +12,7 @@ if (pageLoader) {
   const previousRootOverflow = document.documentElement.style.overflow;
   const navigationEntry = performance.getEntriesByType("navigation")[0];
   const loadingStartedAt = navigationEntry ? navigationEntry.startTime : performance.now();
-  const minimumLoadingDuration = 2000;
+  const minimumLoadingDuration = document.body.classList.contains("home-page") ? 3000 : 2000;
   const butterflyFlightDuration = 1100;
   const loaderFadeDuration = 300;
   const targetButterflySelector = ".hero-visual .butterfly-flight-one, .story-hero-visual .butterfly-flight-one, .packages-hero .packages-butterfly-one, .investor-hero .packages-butterfly-one";

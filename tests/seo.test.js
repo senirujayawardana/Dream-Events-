@@ -217,8 +217,9 @@ test("public page loading screens show on navigation and hand off to available b
     assert.match(html, /page-loader-active/);
     assert.match(html, /id="page-loader"[^>]*role="status"[\s\S]*class="page-loader-butterfly"/);
   });
+  assert.match(readFrontend("index.html"), /<body class="page-loader-active home-page" aria-busy="true">/);
   assert.doesNotMatch(readFrontend("admin.html"), /id="page-loader"/);
-  assert.match(script, /const minimumLoadingDuration = 2000;/);
+  assert.match(script, /const minimumLoadingDuration = document\.body\.classList\.contains\("home-page"\) \? 3000 : 2000;/);
   assert.match(script, /const butterflyFlightDuration = 1100;/);
   assert.match(script, /const loaderFadeDuration = 300;/);
   assert.match(script, /minimumLoadingDuration - outroDuration - elapsedLoadingTime/);
