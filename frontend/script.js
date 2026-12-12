@@ -12,7 +12,10 @@ if (pageLoader) {
   const previousRootOverflow = document.documentElement.style.overflow;
   const navigationEntry = performance.getEntriesByType("navigation")[0];
   const loadingStartedAt = navigationEntry ? navigationEntry.startTime : performance.now();
-  const minimumLoadingDuration = 3000;
+  const minimumLoadingDuration = 2000;
+  const butterflyFlightDuration = 1100;
+  const loaderFadeDuration = 300;
+  const targetButterflySelector = ".hero-visual .butterfly-flight-one, .story-hero-visual .butterfly-flight-one, .packages-hero .packages-butterfly-one, .investor-hero .packages-butterfly-one";
   let handoffScheduled = false;
 
   pageContent.forEach((element) => element.setAttribute("inert", ""));
@@ -39,9 +42,7 @@ if (pageLoader) {
   };
 
   const beginHandoff = () => {
-    const targetButterfly = document.querySelector(
-      ".hero-visual .butterfly-flight-one, .story-hero-visual .butterfly-flight-one, .packages-hero .packages-butterfly-one, .investor-hero .packages-butterfly-one",
-    );
+    const targetButterfly = document.querySelector(targetButterflySelector);
 
     if (!targetButterfly) {
       removeLoader();
@@ -82,7 +83,10 @@ if (pageLoader) {
   const scheduleHandoff = () => {
     if (handoffScheduled) return;
     handoffScheduled = true;
-    const remainingLoadingTime = Math.max(0, minimumLoadingDuration - (performance.now() - loadingStartedAt));
+    const flightDuration = document.querySelector(targetButterflySelector) ? butterflyFlightDuration : 0;
+    const outroDuration = flightDuration + loaderFadeDuration;
+    const elapsedLoadingTime = performance.now() - loadingStartedAt;
+    const remainingLoadingTime = Math.max(0, minimumLoadingDuration - outroDuration - elapsedLoadingTime);
     window.setTimeout(beginHandoff, remainingLoadingTime);
   };
 

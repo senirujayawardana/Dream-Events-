@@ -218,9 +218,14 @@ test("public page loading screens show on navigation and hand off to available b
     assert.match(html, /id="page-loader"[^>]*role="status"[\s\S]*class="page-loader-butterfly"/);
   });
   assert.doesNotMatch(readFrontend("admin.html"), /id="page-loader"/);
-  assert.match(script, /const minimumLoadingDuration = 3000;/);
+  assert.match(script, /const minimumLoadingDuration = 2000;/);
+  assert.match(script, /const butterflyFlightDuration = 1100;/);
+  assert.match(script, /const loaderFadeDuration = 300;/);
+  assert.match(script, /minimumLoadingDuration - outroDuration - elapsedLoadingTime/);
+  assert.match(readFrontend("styles.css"), /transition: opacity \.3s ease-in-out/);
+  assert.match(readFrontend("styles.css"), /transition: transform 1\.1s cubic-bezier/);
   assert.match(script, /if \(document\.readyState === "complete"\) scheduleHandoff\(\);\s*else window\.addEventListener\("load", scheduleHandoff, \{ once: true \}\);/);
-  assert.match(script, /const targetButterfly = document\.querySelector\([\s\S]*\.hero-visual \.butterfly-flight-one[\s\S]*\.packages-hero \.packages-butterfly-one/);
+  assert.ok(script.includes('const targetButterflySelector = ".hero-visual .butterfly-flight-one, .story-hero-visual .butterfly-flight-one, .packages-hero .packages-butterfly-one, .investor-hero .packages-butterfly-one";'));
 });
 
 test("published partner logos remain visible independently of client stories", () => {

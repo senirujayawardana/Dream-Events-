@@ -31,7 +31,7 @@ body.page-loader-active { overflow: hidden; }
   overflow: hidden;
   background: radial-gradient(ellipse at center, rgba(215, 239, 242, .35), transparent 58%), #fff;
   opacity: 1;
-  transition: opacity .65s ease-in-out;
+  transition: opacity .3s ease-in-out;
 }
 .page-loader.is-fading { opacity: 0; pointer-events: none; }
 .page-loader-butterfly {
@@ -42,7 +42,7 @@ body.page-loader-active { overflow: hidden; }
   height: auto;
   filter: drop-shadow(0 5px 8px rgba(37, 76, 112, .2));
   transform: translate(-50%, -50%);
-  transition: transform 2.2s cubic-bezier(.45, 0, .55, 1);
+  transition: transform 1.1s cubic-bezier(.45, 0, .55, 1);
   will-change: transform;
 }
 .scroll-progress { position: fixed; z-index: 20; top: 0; left: 0; width: 100%; height: 3px; background: linear-gradient(90deg, #72d7e5, #318b8b, #254c70); transform: scaleX(0); transform-origin: left center; pointer-events: none; }
